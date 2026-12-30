@@ -1,0 +1,12 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+\section{Biological Basis and 96-Trinucleotide Classification}
+\label{sec:intro_biology}
+
+Somatic single-nucleotide variants (SNVs) accumulate across cancer genomes in sequence-specific patterns shaped by endogenous DNA repair defects and exogenous mutagens~\cite{alexandrov2020repertoire}. For instance, spontaneous 5-methylcytosine deamination produces \texttt{C>T} transitions at CpG dinucleotides (\texttt{N[C>T]G}), ultraviolet (UV) radiation damages dipyrimidine sites, and APOBEC cytidine deaminases target \texttt{T[C>T/G]N} motifs~\cite{alexandrov2020repertoire,kirchner2025course}. To remove strand ambiguity, every SNV is standardized to the pyrimidine of the mutated Watson--Crick base pair (\texttt{C>A}, \texttt{C>G}, \texttt{C>T}, \texttt{T>A}, \texttt{T>C}, or \texttt{T>G}), reverse-complementing purine reference alleles together with their immediate $5'$ and $3'$ neighbors. Combining these six substitution types with the $4 \times 4 = 16$ flanking trinucleotide contexts yields the standard 96-channel mutational spectrum~\cite{alexandrov2020repertoire,blokzijl2018mutationalpatterns}.
+
+\section{De Novo Discovery Versus Reference Signature Refitting}
+\label{sec:intro_fitting}
+
+While non-negative matrix factorization (NMF) can extract mutational signatures \textit{de novo} across large cohorts of hundreds of genomes, individual tumor samples or small sample sets lack the statistical power needed for stable \textit{de novo} factorization~\cite{alexandrov2020repertoire,kirchner2025course}. Instead, an observed 96-channel profile is decomposed as a non-negative linear combination of known COSMIC v3.2 reference signatures via non-negative least squares (NNLS) refitting~\cite{blokzijl2018mutationalpatterns,manders2022mutationalpatterns}. Because unconstrained NNLS frequently overfits low-burden genomes by assigning small weights to noise, \texttt{MutationalPatterns} provides strict backward pruning (\texttt{fit\_\allowbreak{}to\_\allowbreak{}signatures\_\allowbreak{}strict}), which iteratively drops the weakest signature whenever the resulting decrease in cosine similarity stays within a tolerance (\texttt{max\_delta = 0.004}), alongside multinomial bootstrap resampling to measure signature stability across collinear profiles such as \texttt{SBS5} and \texttt{SBS40}~\cite{manders2022mutationalpatterns}.

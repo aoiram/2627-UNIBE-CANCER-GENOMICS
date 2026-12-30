@@ -1,0 +1,18 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+\section{Key Findings}
+\label{sec:key_findings}
+
+Across the nine GRCh37 benchmark genomes (52--329 SNVs), unconstrained NNLS refitting against 60 COSMIC v3.2 signatures severely overfits low-burden spectra by assigning 10--20 active signatures per sample. Applying strict backward pruning (\texttt{max\_delta = 0.004}) enforces parsimony (2--7 signatures) with minimal cosine loss, while hierarchical clustering of cosine similarities cleanly resolves UV (\texttt{sample\_02}, \texttt{03}, \texttt{05}), APOBEC/HRD (\texttt{sample\_06}, \texttt{07}, \texttt{08}), tobacco (\texttt{sample\_04}, \texttt{09}), and MMR (\texttt{sample\_01}) groups. Nevertheless, very small mutation counts limit decomposition reliability, leaving \texttt{sample\_09} poorly reconstructed (cosine similarity $0.7645$) and producing questionable assignments such as \texttt{SBS3} (63.5\%) in 66-SNV \texttt{sample\_07}.
+
+In HNSCC sample \texttt{AD2881} (3,992 SNVs, GRCh38), strict pruning condenses 33 default signatures down to 8 while preserving high reconstruction fidelity (cosine similarity $0.976$ vs.\ $0.986$). However, 100-replicate bootstrapping demonstrates that the apparent dominance of \texttt{SBS40} (32.8\% strict) over \texttt{SBS5} (20.9\% strict) is unstable due to their overlapping flat profiles (cosine similarity $0.831$), with \texttt{SBS5} reclaiming the highest mean share across bootstraps (25.1\% in 95\% of replicates vs.\ 18.2\% in 67\% for \texttt{SBS40}). By contrast, CpG-anchored \texttt{SBS1} (98\% of bootstraps, mean 6.8\%) and MMR-associated \texttt{SBS26} (95\%, mean 9.2\%) and \texttt{SBS6} (52\%, mean 3.6\%) are consistently recovered, whereas canonical HNSCC signatures (\texttt{SBS2}, \texttt{SBS13}, \texttt{SBS4}, \texttt{SBS16}) are minimal or absent. Because clinical and assay metadata (anatomical subsite, MMR/MSI status, prior therapy, and WES vs.\ WGS scope) are unavailable for \texttt{AD2881}, these patterns cannot be attributed to specific biological exposures.
+
+\section{Limitations and Next Steps}
+\label{sec:limitations_next_steps}
+
+\begin{itemize}
+  \item \textbf{Low-burden sensitivity in the benchmark panel:} Small SNV counts (52--92 SNVs in \texttt{sample\_06}--\texttt{sample\_09}) leave individual channels noisy, lowering reconstruction fidelity in \texttt{sample\_09} and allowing sparse substitutions such as \texttt{SBS3} in \texttt{sample\_07} or \texttt{SBS30} in \texttt{sample\_08}; higher-burden samples or cohort-level pooling would improve specificity.
+  \item \textbf{Collinearity between flat signatures in \texttt{AD2881}:} Because \texttt{SBS5} and \texttt{SBS40} share a high cosine similarity ($0.831$), strict point refitting can shift weight abruptly between them, so bootstrap confidence intervals should always be reported alongside point estimates.
+  \item \textbf{Tissue-restricted refitting and clinical metadata:} Evaluating COSMIC refitting restricted to HNSCC-active signatures on \texttt{AD2881} could curb spurious background assignments (such as \texttt{SBS25} or \texttt{SBS7b}), and pairing future analyses with clinical and assay (WES/WGS) metadata will be essential before attributing signatures to specific biological exposures.
+\end{itemize}
