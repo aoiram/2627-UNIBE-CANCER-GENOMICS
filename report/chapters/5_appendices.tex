@@ -1,20 +1,57 @@
-\chapter{Supplementary tables}
-\label{app:tables}
+\chapter{Supplementary Material}
+\label{app:supp}
 
-\begin{table}[H]
+\section{Supplementary Figures}
+\label{sec:app_figs}
+
+\begin{figure}[!htbp]
   \centering
-  \caption{Strict-fit relative contributions (\%) for the nine practice samples
-  (\texttt{s01}--\texttt{s09}). Only the 20 signatures with a non-zero weight in at
-  least one sample are listed; the other 40 are zero everywhere.}
+  \includegraphics[width=0.74\textwidth]{figures/vep/03_filtered_by_chromosome.png}
+  \caption[Chromosomal distribution of the 21 filtered variants in \texttt{AD2881}]{Chromosomal distribution of the 21 filtered candidate variants in
+  \texttt{AD2881}, stacked by VEP impact tier.}
+  \label{fig:chr_filtered}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:chr_filtered} shows that the 21 filtered variants are spread across
+12 chromosomes without focal genomic clustering. Chromosome~17 carries the highest
+count (four variants, including \texttt{TP53} and \texttt{RNF213}), followed by
+chromosome~1 (three \texttt{HIGH}-impact calls), while chromosome~5 harbors the
+single \texttt{MODIFIER} hit at the \texttt{TERT} promoter.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figures/signatures/09b_ad2881_bootstrapped_dotplot.png}
+  \caption[Bootstrap dotplot across 100 strict-mode replicates for \texttt{AD2881}]{Bootstrap dotplot across 100 strict-mode replicates for \texttt{AD2881}
+  (dot size: mean contributed mutations; color scale $0.00$--$1.00$: fraction of
+  replicates with non-zero weight).}
+  \label{fig:boot_dot}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:boot_dot} summarizes all 30 COSMIC signatures detected in at least
+one bootstrap replicate of \texttt{AD2881}. It highlights the contrast between
+large, moderately frequent dots for collinear \texttt{SBS5} (0.95) and
+\texttt{SBS40} (0.67) and the smaller but consistently detected dots for
+\texttt{SBS1} (0.98) and \texttt{SBS26} (0.95).
+
+\section{Supplementary Tables}
+\label{sec:app_tables}
+
+\begin{table}[!htbp]
+  \centering
+  \caption[Strict-fit relative signature contributions (\%) for the nine reference samples]{Strict-fit relative signature contributions (\%) for the nine reference
+  samples (\texttt{s01}--\texttt{s09}) across the 20 non-zero COSMIC v3.2
+  signatures (the other 40 signatures are 0\% in all samples).}
   \label{tab:app_s9_strict}
   \footnotesize
   \setlength{\tabcolsep}{3.5pt}
   \renewcommand{\arraystretch}{0.95}
   \begin{tabular}{l r r r r r r r r r}
-    \hline
+    \toprule
     \textbf{Signature} & \textbf{s01} & \textbf{s02} & \textbf{s03} & \textbf{s04}
       & \textbf{s05} & \textbf{s06} & \textbf{s07} & \textbf{s08} & \textbf{s09} \\
-    \hline
+    \midrule
     \texttt{SBS1}   & 12.7 & 0    & 0    & 0    & 0    & 0    & 0    & 0    & 0    \\
     \texttt{SBS2}   & 0    & 0    & 0    & 0    & 0    & 32.3 & 12.2 & 47.5 & 0    \\
     \texttt{SBS3}   & 0    & 0    & 0    & 0    & 0    & 0    & 63.5 & 0    & 0    \\
@@ -35,86 +72,65 @@
     \texttt{SBS87}  & 16.5 & 0    & 0    & 0    & 0    & 0    & 0    & 0    & 0    \\
     \texttt{SBS91}  & 0    & 0    & 0    & 4.9  & 0    & 0    & 0    & 0    & 0    \\
     \texttt{SBS93}  & 0    & 0    & 0    & 0    & 0    & 0    & 0    & 0    & 8.9  \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption{All 21 variants that pass the filter, ordered by impact. Read counts are
-  reference,alternative in the tumour. ``CG'' marks genes present in the course
-  cancer gene list.}
+  \caption[All 21 candidate variants retained after VEP filtering in \texttt{AD2881}]{All 21 candidate variants retained after VEP filtering in
+  \texttt{AD2881}, grouped by VEP impact (\texttt{HIGH}, \texttt{MODERATE},
+  \texttt{MODIFIER}). ``CG'' marks overlap with \texttt{cancerGeneList.txt}.}
   \label{tab:app_21}
   \scriptsize
   \setlength{\tabcolsep}{3pt}
-  \begin{tabularx}{\textwidth}{l l X l l r c}
-    \hline
-    \textbf{Gene} & \textbf{Consequence} & \textbf{Protein} & \textbf{SIFT} &
-    \textbf{PolyPhen} & \textbf{AF} & \textbf{CG} \\
-    \hline
-    \texttt{TP53}     & stop gained     & p.Arg213Ter        & --          & --      & 0.196 & $\bullet$ \\
-    \texttt{RAB7B}    & stop gained     & p.Lys5Ter          & --          & --      & 0.113 & \\
-    \texttt{ASTN2}    & stop gained     & p.Gln556Ter        & --          & --      & 0.139 & \\
-    \texttt{RSBN1}    & frameshift      & p.Arg117ProfsTer21 & --          & --      & 0.113 & \\
-    \texttt{INTS1}    & frameshift      & p.Asn1895ThrfsTer11& --          & --      & 0.096 & \\
-    \texttt{HEATR3}   & frameshift      & p.Val590GlyfsTer12 & --          & --      & 0.080 & \\
-    \texttt{ZNF18}    & frameshift      & p.His180ProfsTer8  & --          & --      & 0.180 & \\
-    \texttt{CDC42BPA} & splice acceptor & --                 & --          & --      & 0.211 & \\
-    \hline
-    \texttt{CDKN2A}   & in-frame del    & p.Thr18\_Ala19del  & --          & --      & 0.178 & $\bullet$ \\
-    \texttt{LMTK3}    & in-frame del    & p.Thr995\_Leu1009del & --        & --      & 0.074 & \\
-    \texttt{FGFR1}    & missense        & p.Glu467Lys        & delet. (low) & benign & 0.100 & $\bullet$ \\
-    \texttt{RNF213}   & missense        & p.Asp2508Asn       & tolerated   & benign  & 0.241 & $\bullet$ \\
-    \texttt{PID1}     & missense        & p.Glu170Lys        & deleterious & prob. dam. & 0.116 & \\
-    \texttt{USP17L22} & missense        & p.Val354Ile        & deleterious & prob. dam. & 0.119 & \\
-    \texttt{SF3B3}    & missense        & p.Ala1216Thr       & deleterious & prob. dam. & 0.136 & \\
-    \texttt{NYNRIN}   & missense        & p.Pro756Leu        & delet. (low) & benign & 0.123 & \\
-    \texttt{SEC14L1}  & missense        & p.Cys258Tyr        & delet. (low) & benign & 0.075 & \\
-    \texttt{ZNF398}   & missense        & p.Ala365Ser        & tolerated   & benign  & 0.143 & \\
-    \texttt{CRISPLD1} & missense        & p.Asp246Tyr        & tolerated   & benign  & 0.124 & \\
-    \texttt{RLIM}     & missense        & p.Ser501Leu        & tolerated   & unknown & 0.190 & \\
-    \hline
-    \texttt{TERT}     & upstream (promoter) & --             & --          & --      & 0.131 & $\bullet$ \\
-    \hline
+  \begin{tabularx}{\textwidth}{l l l X l l l c}
+    \toprule
+    \textbf{Gene} & \textbf{Location} & \textbf{Consequence} & \textbf{HGVS} &
+    \textbf{SIFT} & \textbf{PolyPhen} & \textbf{ClinVar} & \textbf{CG} \\
+    \midrule
+    \texttt{TP53}     & chr17:7674894          & stop gained     & p.Arg213Ter          & --          & --         & Pathogenic    & $\bullet$ \\
+    \texttt{ASTN2}    & chr9:116976711         & stop gained     & p.Gln556Ter          & --          & --         & --            & \\
+    \texttt{RAB7B}    & chr1:205994123         & stop gained     & p.Lys5Ter            & --          & --         & --            & \\
+    \texttt{HEATR3}   & chr16:50102284-306     & frameshift      & p.Val590GlyfsTer12   & --          & --         & --            & \\
+    \texttt{INTS1}    & chr7:1474313           & frameshift      & p.Asn1895ThrfsTer11  & --          & --         & --            & \\
+    \texttt{RSBN1}    & chr1:113812059-063     & frameshift      & p.Arg117ProfsTer21   & --          & --         & --            & \\
+    \texttt{ZNF18}    & chr17:11991012-013     & frameshift      & p.His180ProfsTer8    & --          & --         & --            & \\
+    \texttt{CDC42BPA} & chr1:227147560         & splice acceptor & c.694-1G>A           & --          & --         & --            & \\
+    \midrule
+    \texttt{CDKN2A}   & chr9:21974771-776      & in-frame del    & p.Thr18\_Ala19del    & --          & --         & --            & $\bullet$ \\
+    \texttt{LMTK3}    & chr19:48498041-085     & in-frame del    & p.Thr995\_Leu1009del & --          & --         & --            & \\
+    \texttt{FGFR1}    & chr8:38418259          & missense        & p.Glu467Lys          & delet. (low)& benign     & Uncertain sig.& $\bullet$ \\
+    \texttt{RNF213}   & chr17:80345857         & missense        & p.Asp2508Asn         & tolerated   & benign     & --            & $\bullet$ \\
+    \texttt{PID1}     & chr2:229025778         & missense        & p.Glu170Lys          & deleterious & prob. dam. & --            & \\
+    \texttt{SF3B3}    & chr16:70571805         & missense        & p.Ala1216Thr         & deleterious & prob. dam. & --            & \\
+    \texttt{USP17L22} & chr4:9268678           & missense        & p.Val354Ile          & deleterious & prob. dam. & --            & \\
+    \texttt{NYNRIN}   & chr14:24410061         & missense        & p.Pro756Leu          & delet. (low)& benign     & --            & \\
+    \texttt{SEC14L1}  & chr17:77196265         & missense        & p.Cys258Tyr          & delet. (low)& benign     & --            & \\
+    \texttt{CRISPLD1} & chr8:75016573          & missense        & p.Asp246Tyr          & tolerated   & benign     & --            & \\
+    \texttt{ZNF398}   & chr7:149178965         & missense        & p.Ala365Ser          & tolerated   & benign     & --            & \\
+    \texttt{RLIM}     & chrX:74591813          & missense        & p.Ser501Leu          & tolerated   & unknown    & --            & \\
+    \midrule
+    \texttt{TERT}     & chr5:1295113           & upstream        & c.-124C>T (promoter) & --          & --         & Likely path.  & $\bullet$ \\
+    \bottomrule
   \end{tabularx}
 \end{table}
+\FloatBarrier
 
-\chapter{Reproducing the analysis}
-\label{app:repro}
+\section{Reproducibility and Scripts}
+\label{sec:app_repro}
 
-\section{Variant prioritisation}
+All figures (copied unchanged from
+\texttt{ad2881\_\allowbreak prioritization/\allowbreak plots/} and
+\texttt{mutational\_\allowbreak signatures/\allowbreak plots/} into
+\texttt{report/\allowbreak figures/}) and summary tables are generated by three
+repository scripts executed on the IBU cluster:
 
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily, breaklines=true]
-# 1. Annotate and filter (writes AD2881_PASS_vep_clinvar[_filtered].txt)
+# Variant annotation, filtering, plots, and cancer-gene intersection
 bash ad2881_prioritization/run_vep_ad2881.sh
-
-# 2. Parse the VEP output, make the plots, intersect with the cancer gene list
 Rscript ad2881_prioritization/analyze_ad2881_vep.R
-\end{lstlisting}
 
-Inputs: \texttt{AD2881.PASS.vcf.gz} and the VEP cache, ClinVar VCF and
-\texttt{cancerGeneList.txt} from \texttt{/data/courses/cancergenomics/2026/VEP/}.
-The R script needs \texttt{tidyverse}, \texttt{ggbeeswarm} and \texttt{gridExtra},
-and writes the plots of Chapter~\ref{ch:vep} plus the tables
-\texttt{ad2881\_driver\_hits.tsv} and \texttt{ad2881\_driver\_hits\_summary.tsv}.
-
-\section{Mutational signatures}
-
-\begin{lstlisting}[basicstyle=\footnotesize\ttfamily, breaklines=true]
-# Installs are described in the course script installation.R
+# 96-channel spectra, COSMIC v3.2 refitting, and 100-replicate bootstrap (seed 42)
 Rscript mutational_signatures/run_mutational_signatures.R
 \end{lstlisting}
-
-The script needs \texttt{MutationalPatterns}, \texttt{BSgenome.Hsapiens.UCSC.hg19}
-(for the nine practice samples) and \texttt{BSgenome.Hsapiens.UCSC.hg38} (for
-\texttt{AD2881}). It writes every plot of Chapter~\ref{ch:signatures} and the
-tables used for Tables~\ref{tab:nine_fit}, \ref{tab:ad_fit}, \ref{tab:boot} and
-\ref{tab:app_s9_strict}. The bootstrap uses \texttt{set.seed(42)} and is
-reproducible.
-
-\section{Output paths}
-
-All figures in this report were copied into \texttt{report/figures/vep/} and
-\texttt{report/figures/signatures/} from the script output directories
-\texttt{ad2881\_prioritization/plots/} and
-\texttt{mutational\_signatures/plots/}.

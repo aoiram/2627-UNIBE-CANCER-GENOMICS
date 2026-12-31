@@ -1,34 +1,25 @@
-\chapter*{What this report contains}
-\markboth{What this report contains}{}
-\addcontentsline{toc}{chapter}{What this report contains}
+\chapter*{Abstract}
+\markboth{Abstract}{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
 
-This report covers days 3 and 4 of the cancer genomics practical, handed in as one
-document. Both days use the same tumour: \texttt{AD2881}, a head and neck squamous
-cell carcinoma sequenced together with its matched normal \texttt{AD2882}
-(GRCh38, Mutect2 calls provided by the course).
+This report combines the variant prioritization and mutational signature analyses
+for the head and neck squamous cell carcinoma (HNSCC) sample \texttt{AD2881}
+(GRCh38, 4,878 PASS somatic variants called with GATK Mutect2). In the first part,
+functional annotation with Ensembl VEP and ClinVar is used to filter candidate
+driver mutations. In the second part, single-base substitution (SBS) spectra are
+refitted to the COSMIC v3.2 catalog using \texttt{MutationalPatterns}, first on
+nine GRCh37 reference samples to evaluate backward pruning and then on
+\texttt{AD2881} with 100 bootstrap replicates.
 
-\begin{itemize}
-  \item \textbf{Chapter~\ref{ch:vep} -- Which variants matter?}
-        We annotate the 4,878 PASS calls with VEP, filter them down to a shortlist
-        of 21, look at what kind of variants survive, and pick the three that we
-        think are relevant for this tumour.
-  \item \textbf{Chapter~\ref{ch:signatures} -- Which processes caused the mutations?}
-        We first use the nine practice samples to see how signature refitting behaves
-        when it works well, then fit \texttt{AD2881} against COSMIC v3.2 and check
-        with bootstrapping how much of the answer we can actually trust.
-\end{itemize}
-
-The variant calling of days 1 and 2 is not described here, as agreed in the course
-instructions: only the scripts are handed in, and they live in \texttt{src/pipeline/}
-of the project repository.
-
-Short answer.
-The tumour carries a classic HNSCC driver combination: a nonsense mutation in
-\texttt{TP53}, an in-frame deletion in \texttt{CDKN2A} and a \texttt{TERT} promoter
-variant. The mutational spectrum, in contrast, is flat and not very interesting: it is
-dominated by the two age related background signatures \texttt{SBS5} and
-\texttt{SBS40}, which are so similar to each other that the fit cannot reliably tell
-them apart, and it shows none of the tobacco or APOBEC signal usually expected in
-this cancer type.
+Out of 4,737 VEP-annotated variants in \texttt{AD2881}, filtering retains 21
+candidates, including five in curated cancer genes. Three mutations form a typical
+HPV-negative HNSCC driver profile: \texttt{TP53} \texttt{p.Arg213Ter},
+\texttt{CDKN2A} \texttt{p.Thr18\_Ala19del}, and the \texttt{TERT} promoter hotspot
+\texttt{c.-124C>T}. By contrast, the 96-channel spectrum of \texttt{AD2881}
+(3,992 primary-assembly SNVs) is broad and flat. Strict refitting assigns most
+mutations to the collinear clock-like signatures \texttt{SBS40} (32.8\%) and
+\texttt{SBS5} (20.9\%), while bootstrap resampling confirms smaller reproducible
+contributions from \texttt{SBS1} and \texttt{SBS26} and no detectable tobacco
+(\texttt{SBS4}) or APOBEC (\texttt{SBS2}, \texttt{SBS13}) activity.
 
 \cleardoublepage

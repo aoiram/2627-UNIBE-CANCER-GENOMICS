@@ -33,3 +33,4 @@ report/**/*.synctex.gz
 report/**/*.toc
 report/auxil/
 report/_minted*/
+**:Zone.Identifier

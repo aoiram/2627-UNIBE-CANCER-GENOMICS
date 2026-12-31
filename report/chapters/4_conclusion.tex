@@ -1,90 +1,47 @@
 \chapter{Conclusion}
 \label{ch:conclusion}
 
-\section{What we found}
+\section{Main Findings}
 \label{sec:findings}
 
-\paragraph{The driver variants are clear.}
-Filtering 4,737 annotated variants down to 21 and then intersecting with a curated
-cancer gene list left five candidates, of which three form a coherent picture of a
-classic HPV-negative head and neck squamous cell carcinoma:
+Annotating \texttt{AD2881} with Ensembl VEP (4,737 annotated variants) and
+filtering on predicted impact, missense scores, and ClinVar assertions yielded 21
+candidates, five of which hit known cancer genes. We prioritized three drivers
+typical of HPV-negative HNSCC: truncating \texttt{TP53} \texttt{p.Arg213Ter},
+in-frame \texttt{CDKN2A} \texttt{p.Thr18\_Ala19del}, and the activating
+\texttt{TERT} promoter hotspot \texttt{c.-124C>T}. Together they combine checkpoint
+inactivation with telomerase reactivation, while \texttt{TERT} shows why clinical
+databases must supplement coding-impact filters.
 
-\begin{itemize}
-  \item \texttt{TP53} \texttt{p.Arg213Ter} -- a nonsense mutation in the DNA-binding
-        domain, pathogenic in ClinVar with HNSCC explicitly listed;
-  \item \texttt{CDKN2A} \texttt{p.Thr18\_Ala19del} -- an in-frame deletion in exon 1
-        of p16, the best-supported variant in the whole sample by read evidence;
-  \item \texttt{TERT} promoter \texttt{C228T} -- the recurrent activating promoter
-        hotspot, likely pathogenic in ClinVar.
-\end{itemize}
+By contrast, the 96-channel spectrum of \texttt{AD2881} (3,992 primary-assembly
+SNVs) lacks sharp exogenous mutagen peaks. Strict pruning worked cleanly on
+single-etiology reference samples, whereas refitting \texttt{AD2881} attributed
+over half of all SNVs to the collinear clock-like signatures \texttt{SBS40} and
+\texttt{SBS5} (cosine similarity 0.831). Bootstrapping showed that \texttt{SBS40}
+and \texttt{SBS5} trade off across replicates, while minor \texttt{SBS1} and
+\texttt{SBS26} signals are reproducible and typical HNSCC tobacco (\texttt{SBS4})
+or APOBEC (\texttt{SBS2}, \texttt{SBS13}) signatures are absent. Clear driver
+selection alongside a flat spectrum is consistent, as drivers reflect pathway
+selection while signatures track background mutation accumulation.
 
-Two tumour suppressors switched off and telomerase switched on is exactly the
-combination this cancer type is known for. Notably, the third of these would have
-been lost by any filter based on predicted coding impact alone, since a promoter
-mutation changes no protein: it survived only because the filter also queries
-ClinVar.
-
-\paragraph{The mutational processes are not clear, and that is the result.}
-The spectrum of \texttt{AD2881} is flat; no channel carries more than 3.4\% of the
-mutations. Refitting assigns more than half of the mutations to the two featureless
-background signatures \texttt{SBS5} and \texttt{SBS40}, which are so alike
-(cosine similarity 0.831) that their ranking flips between the default and the
-strict fit and is not reproduced by bootstrapping. What survives 100 resamples is
-modest: a CpG ageing clock (\texttt{SBS1}, 98\% of replicates) and a
-mismatch-repair-like component (\texttt{SBS26}, 95\%). The signatures one would
-expect in this tumour type -- tobacco \texttt{SBS4}, APOBEC \texttt{SBS2} and
-\texttt{SBS13}, alcohol \texttt{SBS16} -- are reproducibly absent.
-
-\paragraph{The two chapters do not contradict each other.}
-A tumour can carry unambiguous driver mutations and still have no recognisable
-mutagen fingerprint. The drivers say what broke; the signatures say how fast and by
-what mechanism the mutations accumulated. Here the answer to the second question is
-``slowly, and mostly by ageing'', which is consistent with a modest total burden of
-about 4,000 somatic variants.
-
-\section{Limitations}
+\section{Limitations and Next Steps}
 \label{sec:limitations}
 
 \begin{itemize}
-  \item \textbf{Tumour purity.} A median allele fraction of 0.12 means that
-        subclonal variants are at or below the detection limit. Both the variant
-        shortlist and the mutation spectrum are biased towards clonal, early events.
-  \item \textbf{Refitting against all 60 signatures.} We let the fit choose freely
-        among all COSMIC signatures, including biologically implausible ones for
-        this tissue (UV, chemotherapy). Restricting the catalogue to signatures
-        known to be active in head and neck cancer would be a more honest model and
-        would probably remove \texttt{SBS7b} and \texttt{SBS25}.
-  \item \textbf{Missing clinical and assay metadata.} Smoking and drinking history,
-        HPV status, MSI status and prior treatment are all unknown to us, and so is
-        whether the data are whole-genome or whole-exome. Without these, signature
-        assignments cannot be tied to real exposures, and the apparent
-        mismatch-repair component cannot be confirmed.
-  \item \textbf{Only small variants.} This report covers SNVs and small indels.
-        Copy-number loss of \texttt{CDKN2A}, which is the usual way that gene is
-        inactivated, would not appear anywhere in this analysis.
-  \item \textbf{One sample.} Every statement about \texttt{AD2881} is a statement
-        about one tumour. The nine practice samples are included precisely because
-        they show how differently the same method behaves on clean, single-process
-        data.
+  \item \textbf{Small-variant scope.} VEP \texttt{-{}-pick} inspects one transcript
+        per locus and VCF calls omit copy-number loss or LOH needed to confirm
+        biallelic \texttt{CDKN2A}/\texttt{TP53} loss.
+  \item \textbf{Unrestricted COSMIC catalog.} Fitting all 60 COSMIC signatures lets
+        flat residuals spill into implausible signatures (\texttt{SBS25},
+        \texttt{SBS7b}); an HNSCC subset would reduce noise.
+  \item \textbf{Missing metadata.} Without smoking, HPV, or MSI data, exposure
+        absence and the \texttt{SBS26} mismatch-repair signal cannot be verified
+        clinically.
 \end{itemize}
 
-\section{What we would do next}
-\label{sec:next}
-
-\begin{enumerate}
-  \item Re-run the refitting restricted to HNSCC-relevant signatures and compare
-        the bootstrap stability with the unrestricted fit reported here.
-  \item Check \texttt{CDKN2A} and \texttt{TP53} for copy-number loss and loss of
-        heterozygosity, to see whether the second allele is also gone.
-  \item Confirm the three selected variants in IGV, and check the mismatch-repair
-        hypothesis against MSI status or indel signatures.
-\end{enumerate}
-
-\section*{Use of AI}
+\subsection*{Use of AI}
 \addcontentsline{toc}{section}{Use of AI}
 
-The analysis scripts and parts of this report were written with the help of
-Anthropic's Claude, used through Claude Code. All scripts were run by us on the IBU
-cluster, and every number and figure in this report was checked against the output
-files they produced. The choice of filters, the selection and justification of the
-three variants, and the interpretation of the signature results are ours.
+AI assistants were used to help draft analysis scripts and edit the LaTeX prose.
+All scripts were run on the IBU cluster, and all reported values were verified
+against the script outputs.

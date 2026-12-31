@@ -170,8 +170,9 @@
 \Introtrue 
 
 
-\newcommand{\footersidewidth}{0.3\textwidth}
-\newcommand{\footercenterwidth}{0.4\textwidth}
+\newcommand{\footersidewidth}{0.42\textwidth}
+\newcommand{\footercenterwidth}{0.35\textwidth}
+\newcommand{\footerrightwidth}{0.22\textwidth}
 
 \newcommand{\footercenter}{%
     \ifisconfidential
@@ -189,15 +190,19 @@
     \fi
 }
 
+\renewcommand{\chaptermark}[1]{\markboth{\if@mainmatter\@chapapp\ \thechapter.\ \fi #1}{}}
+
 \def\ps@plain{%
-  \renewcommand\@evenhead{\footnotesize \leftmark \hrulefill \ \docTitle}%
-  \renewcommand\@oddhead{\footnotesize \leftmark \hrulefill \ \docTitle}%
+  \renewcommand\@evenhead{\scriptsize \leftmark \space \hrulefill \ \docTitle}%
+  \renewcommand\@oddhead{\scriptsize \leftmark \space \hrulefill \ \docTitle}%
 
   \renewcommand\@evenfoot{%
     \footnotesize
     \makebox[\footersidewidth][l]{\docAuthor \space \hrulefill}%
+    \hrulefill%
     \makebox[\footercenterwidth][c]{\footercenter}%
-    \makebox[\footersidewidth][r]{%
+    \hrulefill%
+    \makebox[\footerrightwidth][r]{%
        \hrulefill \space \thepage \space / \ifIntro \pageref*{endoftoc}\else \pageref*{LastPage}\fi
     }%
   }%
@@ -205,8 +210,10 @@
   \renewcommand\@oddfoot{%
     \footnotesize
     \makebox[\footersidewidth][l]{\docAuthor \space \hrulefill}%
+    \hrulefill%
     \makebox[\footercenterwidth][c]{\footercenter}%
-    \makebox[\footersidewidth][r]{%
+    \hrulefill%
+    \makebox[\footerrightwidth][r]{%
        \hrulefill \space \thepage \space / \ifIntro \pageref*{endoftoc}\else \pageref*{LastPage}\fi
     }%
   }%

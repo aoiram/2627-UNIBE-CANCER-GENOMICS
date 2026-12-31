@@ -1,87 +1,43 @@
-\chapter{Starting point}
+\chapter{Introduction}
 \label{ch:intro}
 
-\section{The sample}
+\section{Dataset and Scope}
 \label{sec:sample}
 
-Everything in this report is based on one tumour/normal pair provided by the course:
+This report covers the variant interpretation and mutational signature modules
+(Days~3 and~4) of the Cancer Genomics practical course. Per course instructions,
+the upstream alignment and variant-calling pipeline from Days~1 and~2 is provided
+separately under \texttt{src/pipeline/} and is not repeated here.
 
-\begin{center}
-\begin{tabular}{l l l}
-  \hline
-  \textbf{Sample} & \textbf{Role} & \textbf{Note} \\
-  \hline
-  \texttt{AD2881} & tumour  & head and neck squamous cell carcinoma (HNSCC) \\
-  \texttt{AD2882} & normal  & matched control \\
-  \hline
-\end{tabular}
-\end{center}
+The main dataset is \texttt{AD2881.PASS.vcf.gz}, a PASS-filtered somatic callset
+generated with GATK Mutect2 (and \texttt{FilterMutectCalls}) on GRCh38 for a head
+and neck squamous cell carcinoma (HNSCC) sample. The file contains \textbf{4,878
+PASS somatic variants}: 4,607 on primary chromosomes (\texttt{chr1}--\texttt{chr22},
+\texttt{chrX}, and \texttt{chrY}) and 271 on alternative or unplaced contigs. In
+addition, nine pre-called GRCh37 cancer VCFs (\texttt{sample\_01}--\texttt{sample\_09},
+containing 52 to 329 SNVs each) are analyzed in Chapter~\ref{ch:signatures} as a
+reference benchmark for mutational signature refitting.
 
-The variants were called by the course with GATK Mutect2 in tumour/normal mode
-against GRCh38 and filtered with \texttt{FilterMutectCalls}. We work from the
-PASS-only file \texttt{AD2881.PASS.vcf.gz}, which contains \textbf{4,878 variant
-records}. Of these, 4,607 lie on the main chromosomes and 271 on alternative or
-unplaced contigs.
-
-Two numbers are useful to keep in mind while reading the rest of the report, because
-they explain a lot of what follows:
-
-\begin{itemize}
-  \item the median tumour allele fraction of the calls is only \textbf{0.12}, and
-  \item the median read depth is \textbf{32$\times$}.
-\end{itemize}
-
-In other words, a typical mutation in this sample is supported by roughly four
-reads out of thirty. This is what one expects from a biopsy in which only a minority
-of the cells are tumour cells; the structural-variant and copy-number analysis of the
-same tumour, done in the other course block, estimated a tumour purity of about 30\%,
-which fits these allele fractions well. Low allele fractions do not make the calls
-wrong, but they do mean that borderline evidence has to be treated with care.
-
-\section{The two questions}
+\section{Analytical Objectives}
 \label{sec:questions}
 
-A list of 4,878 somatic variants is not an answer by itself. Two different questions
-can be asked of it, and they need completely different methods.
+Most somatic variants in a tumor genome are neutral passenger events, so raw
+counts alone do not explain tumor biology. We analyze \texttt{AD2881} through two
+complementary workflows (execution commands in Appendix~\ref{app:supp},
+Section~\ref{sec:app_repro}):
 
-\paragraph{Which individual variants matter? (Chapter~\ref{ch:vep})}
-Almost all somatic mutations in a tumour are passengers: they happened on the way
-and do nothing. We are looking for the few that change a protein in a gene that
-matters. This is a filtering and lookup problem. We annotate every variant with
-Ensembl VEP~\cite{mclaren2016vep}, which says which gene and transcript is hit and
-how badly, adds the SIFT~\cite{ng2003sift} and PolyPhen~\cite{adzhubei2010polyphen}
-predictions for missense changes and the population frequency from gnomAD, and we
-add ClinVar~\cite{landrum2018clinvar} so that variants already reported by clinical
-laboratories are recognisable. Then we filter, and we argue about what is left.
-
-\paragraph{Which processes caused the mutations? (Chapter~\ref{ch:signatures})}
-Here the individual variant is irrelevant and the shape of the whole set is what
-counts. Different mutagens leave different fingerprints: UV light hits two
-neighbouring pyrimidines, ageing turns methylated C into T at \texttt{CpG} sites,
-APOBEC enzymes attack C in a \texttt{TCN} context. Sorting every single-nucleotide
-variant by its substitution type and its two neighbouring bases gives the standard
-96-channel spectrum, and comparing that spectrum against the COSMIC v3.2 reference
-catalogue~\cite{alexandrov2020repertoire} tells which known processes can explain it.
-We use the \texttt{MutationalPatterns} R package~\cite{manders2022mutationalpatterns,
-blokzijl2018mutationalpatterns} for this.
-
-\section{Where the code and the results are}
-\label{sec:code}
-
-Both analyses are scripted end to end and can be re-run; the scripts are in the
-project repository on the branch \texttt{ad2881-vep-mutsig}:
-
-\begin{center}
-\begin{tabular}{l l}
-  \hline
-  \textbf{Step} & \textbf{Script} \\
-  \hline
-  VEP annotation and filtering      & \texttt{ad2881\_prioritization/run\_vep\_ad2881.sh} \\
-  Parsing, plots, driver-gene check & \texttt{ad2881\_prioritization/analyze\_ad2881\_vep.R} \\
-  All mutational-signature analyses & \texttt{mutational\_signatures/run\_mutational\_signatures.R} \\
-  \hline
-\end{tabular}
-\end{center}
-
-Every number and every figure in this report comes out of those three scripts.
-The exact commands are reproduced in Appendix~\ref{app:repro}.
+\begin{enumerate}
+  \item \textbf{Variant annotation and driver prioritization
+        (Chapter~\ref{ch:vep}).} Using Ensembl Variant Effect Predictor
+        (VEP)~\cite{mclaren2016vep} with SIFT~\cite{ng2003sift},
+        PolyPhen-2~\cite{adzhubei2010polyphen}, gnomAD, and
+        ClinVar~\cite{landrum2018clinvar}, we filter the callset to functional or
+        clinically reported candidates, intersect them with a cancer gene catalog,
+        and select three driver variants relevant to HNSCC.
+  \item \textbf{Mutational signature refitting (Chapter~\ref{ch:signatures}).}
+        Using \texttt{MutationalPatterns}~\cite{blokzijl2018mutationalpatterns,manders2022mutationalpatterns},
+        we summarize primary-assembly SNVs across 96 trinucleotide channels and fit
+        them to the 60 COSMIC v3.2 reference
+        signatures~\cite{alexandrov2020repertoire}, comparing unconstrained and
+        strict backward-pruned fits and testing stability by bootstrapping.
+\end{enumerate}
