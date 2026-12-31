@@ -1,18 +1,90 @@
 \chapter{Conclusion}
 \label{ch:conclusion}
 
-\section{Key Findings}
-\label{sec:key_findings}
+\section{What we found}
+\label{sec:findings}
 
-Across the nine GRCh37 benchmark genomes (52--329 SNVs), unconstrained NNLS refitting against 60 COSMIC v3.2 signatures severely overfits low-burden spectra by assigning 10--20 active signatures per sample. Applying strict backward pruning (\texttt{max\_delta = 0.004}) enforces parsimony (2--7 signatures) with minimal cosine loss, while hierarchical clustering of cosine similarities cleanly resolves UV (\texttt{sample\_02}, \texttt{03}, \texttt{05}), APOBEC/HRD (\texttt{sample\_06}, \texttt{07}, \texttt{08}), tobacco (\texttt{sample\_04}, \texttt{09}), and MMR (\texttt{sample\_01}) groups. Nevertheless, very small mutation counts limit decomposition reliability, leaving \texttt{sample\_09} poorly reconstructed (cosine similarity $0.7645$) and producing questionable assignments such as \texttt{SBS3} (63.5\%) in 66-SNV \texttt{sample\_07}.
-
-In HNSCC sample \texttt{AD2881} (3,992 SNVs, GRCh38), strict pruning condenses 33 default signatures down to 8 while preserving high reconstruction fidelity (cosine similarity $0.976$ vs.\ $0.986$). However, 100-replicate bootstrapping demonstrates that the apparent dominance of \texttt{SBS40} (32.8\% strict) over \texttt{SBS5} (20.9\% strict) is unstable due to their overlapping flat profiles (cosine similarity $0.831$), with \texttt{SBS5} reclaiming the highest mean share across bootstraps (25.1\% in 95\% of replicates vs.\ 18.2\% in 67\% for \texttt{SBS40}). By contrast, CpG-anchored \texttt{SBS1} (98\% of bootstraps, mean 6.8\%) and MMR-associated \texttt{SBS26} (95\%, mean 9.2\%) and \texttt{SBS6} (52\%, mean 3.6\%) are consistently recovered, whereas canonical HNSCC signatures (\texttt{SBS2}, \texttt{SBS13}, \texttt{SBS4}, \texttt{SBS16}) are minimal or absent. Because clinical and assay metadata (anatomical subsite, MMR/MSI status, prior therapy, and WES vs.\ WGS scope) are unavailable for \texttt{AD2881}, these patterns cannot be attributed to specific biological exposures.
-
-\section{Limitations and Next Steps}
-\label{sec:limitations_next_steps}
+\paragraph{The driver variants are clear.}
+Filtering 4,737 annotated variants down to 21 and then intersecting with a curated
+cancer gene list left five candidates, of which three form a coherent picture of a
+classic HPV-negative head and neck squamous cell carcinoma:
 
 \begin{itemize}
-  \item \textbf{Low-burden sensitivity in the benchmark panel:} Small SNV counts (52--92 SNVs in \texttt{sample\_06}--\texttt{sample\_09}) leave individual channels noisy, lowering reconstruction fidelity in \texttt{sample\_09} and allowing sparse substitutions such as \texttt{SBS3} in \texttt{sample\_07} or \texttt{SBS30} in \texttt{sample\_08}; higher-burden samples or cohort-level pooling would improve specificity.
-  \item \textbf{Collinearity between flat signatures in \texttt{AD2881}:} Because \texttt{SBS5} and \texttt{SBS40} share a high cosine similarity ($0.831$), strict point refitting can shift weight abruptly between them, so bootstrap confidence intervals should always be reported alongside point estimates.
-  \item \textbf{Tissue-restricted refitting and clinical metadata:} Evaluating COSMIC refitting restricted to HNSCC-active signatures on \texttt{AD2881} could curb spurious background assignments (such as \texttt{SBS25} or \texttt{SBS7b}), and pairing future analyses with clinical and assay (WES/WGS) metadata will be essential before attributing signatures to specific biological exposures.
+  \item \texttt{TP53} \texttt{p.Arg213Ter} -- a nonsense mutation in the DNA-binding
+        domain, pathogenic in ClinVar with HNSCC explicitly listed;
+  \item \texttt{CDKN2A} \texttt{p.Thr18\_Ala19del} -- an in-frame deletion in exon 1
+        of p16, the best-supported variant in the whole sample by read evidence;
+  \item \texttt{TERT} promoter \texttt{C228T} -- the recurrent activating promoter
+        hotspot, likely pathogenic in ClinVar.
 \end{itemize}
+
+Two tumour suppressors switched off and telomerase switched on is exactly the
+combination this cancer type is known for. Notably, the third of these would have
+been lost by any filter based on predicted coding impact alone, since a promoter
+mutation changes no protein: it survived only because the filter also queries
+ClinVar.
+
+\paragraph{The mutational processes are not clear, and that is the result.}
+The spectrum of \texttt{AD2881} is flat; no channel carries more than 3.4\% of the
+mutations. Refitting assigns more than half of the mutations to the two featureless
+background signatures \texttt{SBS5} and \texttt{SBS40}, which are so alike
+(cosine similarity 0.831) that their ranking flips between the default and the
+strict fit and is not reproduced by bootstrapping. What survives 100 resamples is
+modest: a CpG ageing clock (\texttt{SBS1}, 98\% of replicates) and a
+mismatch-repair-like component (\texttt{SBS26}, 95\%). The signatures one would
+expect in this tumour type -- tobacco \texttt{SBS4}, APOBEC \texttt{SBS2} and
+\texttt{SBS13}, alcohol \texttt{SBS16} -- are reproducibly absent.
+
+\paragraph{The two chapters do not contradict each other.}
+A tumour can carry unambiguous driver mutations and still have no recognisable
+mutagen fingerprint. The drivers say what broke; the signatures say how fast and by
+what mechanism the mutations accumulated. Here the answer to the second question is
+``slowly, and mostly by ageing'', which is consistent with a modest total burden of
+about 4,000 somatic variants.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+  \item \textbf{Tumour purity.} A median allele fraction of 0.12 means that
+        subclonal variants are at or below the detection limit. Both the variant
+        shortlist and the mutation spectrum are biased towards clonal, early events.
+  \item \textbf{Refitting against all 60 signatures.} We let the fit choose freely
+        among all COSMIC signatures, including biologically implausible ones for
+        this tissue (UV, chemotherapy). Restricting the catalogue to signatures
+        known to be active in head and neck cancer would be a more honest model and
+        would probably remove \texttt{SBS7b} and \texttt{SBS25}.
+  \item \textbf{Missing clinical and assay metadata.} Smoking and drinking history,
+        HPV status, MSI status and prior treatment are all unknown to us, and so is
+        whether the data are whole-genome or whole-exome. Without these, signature
+        assignments cannot be tied to real exposures, and the apparent
+        mismatch-repair component cannot be confirmed.
+  \item \textbf{Only small variants.} This report covers SNVs and small indels.
+        Copy-number loss of \texttt{CDKN2A}, which is the usual way that gene is
+        inactivated, would not appear anywhere in this analysis.
+  \item \textbf{One sample.} Every statement about \texttt{AD2881} is a statement
+        about one tumour. The nine practice samples are included precisely because
+        they show how differently the same method behaves on clean, single-process
+        data.
+\end{itemize}
+
+\section{What we would do next}
+\label{sec:next}
+
+\begin{enumerate}
+  \item Re-run the refitting restricted to HNSCC-relevant signatures and compare
+        the bootstrap stability with the unrestricted fit reported here.
+  \item Check \texttt{CDKN2A} and \texttt{TP53} for copy-number loss and loss of
+        heterozygosity, to see whether the second allele is also gone.
+  \item Confirm the three selected variants in IGV, and check the mismatch-repair
+        hypothesis against MSI status or indel signatures.
+\end{enumerate}
+
+\section*{Use of AI}
+\addcontentsline{toc}{section}{Use of AI}
+
+The analysis scripts and parts of this report were written with the help of
+Anthropic's Claude, used through Claude Code. All scripts were run by us on the IBU
+cluster, and every number and figure in this report was checked against the output
+files they produced. The choice of filters, the selection and justification of the
+three variants, and the interpretation of the signature results are ours.

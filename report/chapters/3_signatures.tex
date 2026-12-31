@@ -1,0 +1,374 @@
+\chapter{Which processes caused the mutations?}
+\label{ch:signatures}
+
+\section{How the method works, in one page}
+\label{sec:sig_method}
+
+Every single-nucleotide variant is first put into one of 96 boxes. The mutated base
+is always written as a pyrimidine (if the reference base is A or G, the variant and
+its neighbours are reverse-complemented), which gives 6 substitution types
+(\texttt{C>A}, \texttt{C>G}, \texttt{C>T}, \texttt{T>A}, \texttt{T>C},
+\texttt{T>G}); each is then split by the base immediately before and after the
+mutation, $4\times4=16$ combinations, hence $6\times16=96$ channels. The histogram
+over those 96 channels is the mutational profile of the sample.
+
+Mutational processes leave characteristic shapes in this histogram. Spontaneous
+deamination of methylated cytosine produces \texttt{C>T} specifically at
+\texttt{N[C>T]G}; UV light produces \texttt{C>T} at two adjacent pyrimidines;
+APOBEC enzymes produce \texttt{C>G} and \texttt{C>T} at \texttt{T[C>N]A} and
+\texttt{T[C>N]T}. The course material~\cite{kirchner2025course} lists these
+and further examples. COSMIC v3.2 catalogues 60 such reference signatures for GRCh37
+and GRCh38.
+
+With hundreds of genomes one can extract signatures \emph{de novo} by non-negative
+matrix factorisation. With one sample, or nine, that is hopeless: there is not
+enough data to discover anything. Instead we do \textbf{refitting}: we ask which
+non-negative mixture of the 60 known COSMIC signatures best reproduces the observed
+profile, by non-negative least squares. This is what
+\texttt{fit\_to\_signatures()} does.
+
+The catch is overfitting. With 60 signatures available and only a few hundred
+mutations to explain, the optimiser happily assigns small weights to a dozen
+signatures just to absorb noise. \texttt{fit\_to\_signatures\_strict()} counters
+this with backward selection: it repeatedly drops the weakest signature as long as
+the cosine similarity between the observed and the reconstructed profile falls by
+no more than \texttt{max\_delta}~=~0.004. We ran both variants everywhere, so that
+the effect of pruning is visible rather than assumed.
+
+\section{The nine practice samples: how refitting behaves when it works}
+\label{sec:nine}
+
+The nine course samples (GRCh37, between 52 and 329 SNVs each) are useful because
+they are clean textbook cases. Their profiles are shown in
+Figure~\ref{fig:nine_profiles} and fall into four visually obvious groups.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.58\textwidth]{figures/signatures/01_samples9_96profile.png}
+  \caption{96-channel profiles of \texttt{sample\_01} to \texttt{sample\_09}
+  (top to bottom), all on the same relative scale.}
+  \label{fig:nine_profiles}
+\end{figure}
+
+\begin{itemize}
+  \item \texttt{sample\_02}, \texttt{03}, \texttt{05}: a tall red \texttt{C>T}
+        block at dipyrimidine contexts -- UV light.
+  \item \texttt{sample\_06}, \texttt{07}, \texttt{08}: isolated black
+        (\texttt{C>G}) and red (\texttt{C>T}) spikes at \texttt{T[C>N]A} and
+        \texttt{T[C>N]T} -- APOBEC.
+  \item \texttt{sample\_04}, \texttt{09}: a broad blue \texttt{C>A} elevation
+        spread over all contexts rather than one motif -- bulky adducts, typically
+        tobacco.
+  \item \texttt{sample\_01}: sharp \texttt{C>T} peaks at \texttt{N[C>T]G} --
+        deamination of methylated CpG, here on a mismatch-repair background.
+\end{itemize}
+
+This grouping is not an interpretation we impose afterwards. It falls out of the raw
+data: the pairwise cosine similarities between the nine profiles
+(Figure~\ref{fig:nine_heatmaps}, top) show the same three blocks plus one outsider,
+with the UV samples at 0.96--0.98 to each other, the APOBEC samples at 0.67--0.73,
+the two \texttt{C>A} samples at 0.62, and \texttt{sample\_01} below 0.24 against
+everything else. Comparing each profile directly against the COSMIC catalogue
+(Figure~\ref{fig:nine_heatmaps}, bottom) then names the groups: \texttt{SBS7a/7b}
+(UV) reach 0.86--0.94 in the UV samples, \texttt{SBS2}/\texttt{SBS13} (APOBEC)
+0.77--0.87 in the APOBEC samples, \texttt{SBS4}/\texttt{SBS29} (tobacco) 0.65--0.82
+in \texttt{sample\_04} and \texttt{09}, and \texttt{SBS6}/\texttt{SBS15} (mismatch
+repair) 0.91 in \texttt{sample\_01}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.52\textwidth]{figures/signatures/04_samples9_pairwise_cosine_heatmap.png}
+  \\[0.4em]
+  \includegraphics[width=0.85\textwidth]{figures/signatures/05_samples9_vs_cosmic_heatmap.png}
+  \caption{Cosine similarity of the nine profiles to each other (top) and to the
+  COSMIC v3.2 signatures reaching at least 0.5 in one sample (bottom).}
+  \label{fig:nine_heatmaps}
+\end{figure}
+
+\subsection*{What pruning does}
+
+Table~\ref{tab:nine_fit} compares the unconstrained and the strict fit.
+
+\begin{table}[H]
+  \centering
+  \caption{Default versus strict refitting (\texttt{max\_delta}~=~0.004) for the
+  nine practice samples. ``Signatures'' counts those with a non-zero weight.}
+  \label{tab:nine_fit}
+  \footnotesize
+  \begin{tabular}{l r r r r r}
+    \hline
+    \textbf{Sample} & \textbf{SNVs} & \textbf{Sig. default} & \textbf{Sig. strict}
+      & \textbf{Cos. default} & \textbf{Cos. strict} \\
+    \hline
+    \texttt{sample\_01} & 145 & 14 & 4 & 0.969 & 0.965 \\
+    \texttt{sample\_02} & 240 & 17 & 2 & 0.981 & 0.976 \\
+    \texttt{sample\_03} & 329 & 12 & 4 & 0.992 & 0.990 \\
+    \texttt{sample\_04} & 121 & 17 & 7 & 0.883 & 0.879 \\
+    \texttt{sample\_05} & 244 & 10 & 2 & 0.988 & 0.983 \\
+    \texttt{sample\_06} &  70 & 10 & 3 & 0.960 & 0.957 \\
+    \texttt{sample\_07} &  66 & 20 & 3 & 0.886 & 0.866 \\
+    \texttt{sample\_08} &  52 & 14 & 3 & 0.950 & 0.946 \\
+    \texttt{sample\_09} &  92 & 15 & 5 & 0.767 & 0.765 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+The pattern is unambiguous. Without pruning, the fit uses 10 to 20 signatures per
+sample -- in the extreme case 20 signatures to explain 66 mutations, which is close
+to one signature per three mutations and is clearly meaningless. Pruning reduces
+this to 2--7 signatures while the cosine similarity drops by at most 0.02. Across
+all nine samples, 48 of the 60 COSMIC signatures are used at least once by the
+default fit; after pruning only 20 are. Almost everything the unconstrained fit
+added was noise.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figures/signatures/02a_samples9_contrib_default.png}
+  \\[0.3em] {\small (a) default fit}\\[0.5em]
+  \includegraphics[width=0.84\textwidth]{figures/signatures/02b_samples9_contrib_strict.png}
+  \\[0.3em] {\small (b) strict fit}
+  \caption{Relative signature contributions per sample, before and after pruning.
+  The crowded legend of (a) is itself the result: 48 signatures for nine small
+  samples.}
+  \label{fig:nine_contrib}
+\end{figure}
+
+After pruning the solutions are easy to read and match the heatmaps:
+\texttt{SBS7a/7b} make up 100\% of \texttt{sample\_02} and \texttt{sample\_05};
+\texttt{SBS2} and \texttt{SBS13} dominate \texttt{sample\_06} and \texttt{08};
+\texttt{SBS4} leads \texttt{sample\_04} (53.8\%) and \texttt{SBS29} leads
+\texttt{sample\_09} (53.4\%); \texttt{SBS15} leads \texttt{sample\_01} (58.4\%).
+The complete table is in Appendix~\ref{app:tables}.
+
+Two failures are worth naming, because they recur in \texttt{AD2881}:
+
+\begin{itemize}
+  \item \textbf{Sparse data gives arbitrary answers.} \texttt{sample\_07} has 66
+        SNVs, and the strict fit assigns 63.5\% of them to \texttt{SBS3}
+        (homologous recombination deficiency), a flat and featureless signature. Its
+        raw cosine similarity to \texttt{SBS3} is only 0.56, so this is not a real
+        match -- it is the fit using a flat signature to mop up scattered counts.
+        The same happens with \texttt{SBS30} (26.9\%) in the 52-mutation
+        \texttt{sample\_08}.
+  \item \textbf{Low burden limits reconstruction.} \texttt{sample\_09} never gets
+        above a cosine similarity of 0.77 in either mode: with 92 mutations the
+        profile is simply too noisy for any mixture to reproduce.
+\end{itemize}
+
+\section{AD2881: a flat profile}
+\label{sec:ad_profile}
+
+Of the 4,878 PASS records, 3,992 are single-nucleotide variants with a usable
+context and enter the 96-channel matrix (the remainder are indels and multi-base
+substitutions, which this method does not describe).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/signatures/06_ad2881_96profile.png}
+  \caption{96-channel profile of \texttt{AD2881}, drawn on the same scale as
+  Figure~\ref{fig:nine_profiles}. Note how low everything is.}
+  \label{fig:ad_profile}
+\end{figure}
+
+The difference to the practice samples is immediately visible: where those have
+single channels carrying 10--20\% of all mutations, \textbf{no channel of
+\texttt{AD2881} reaches 3.4\%}. The spectrum is broad and almost flat. By
+substitution type it breaks down as:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{l r r l r r}
+  \hline
+  \texttt{C>T} & 1,364 & 34.2\% & \texttt{C>G} & 398 & 10.0\% \\
+  \texttt{T>C} &   970 & 24.3\% & \texttt{T>A} & 394 &  9.9\% \\
+  \texttt{C>A} &   565 & 14.2\% & \texttt{T>G} & 301 &  7.5\% \\
+  \hline
+\end{tabular}
+\end{center}
+
+\texttt{C>T} and \texttt{T>C} together make up almost 60\% of the mutations. The
+only recognisable structure is a mild elevation of the four \texttt{N[C>T]G}
+channels (485 mutations, 12.2\% of the total, with \texttt{G[C>T]G} the single
+largest channel at 3.4\%), the signature of ageing, and a slight broad enrichment
+of \texttt{T>C}. What is \emph{absent} is more informative than what is present:
+there are no APOBEC spikes at \texttt{T[C>N]A/T} and no \texttt{C>A} excess from
+tobacco, although both are the classic processes of head and neck cancer.
+
+\subsection*{Fitting it to COSMIC}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figures/signatures/07b_ad2881_compare_strict.png}
+  \caption{Observed profile of \texttt{AD2881} (top), the strict-fit reconstruction
+  (middle) and the residual (bottom, note the ten times finer scale).}
+  \label{fig:ad_compare}
+\end{figure}
+
+Both fits reproduce the observed profile well: the default fit reaches a cosine
+similarity of 0.986 using 33 signatures, the strict fit 0.976 using 8. Giving up
+0.01 of similarity to remove 25 signatures is obviously the better trade, so the
+strict fit is what we interpret. Table~\ref{tab:ad_fit} lists it.
+
+\begin{table}[H]
+  \centering
+  \caption{Strict fit of \texttt{AD2881} against COSMIC v3.2 (8 signatures, 3,992
+  SNVs), with the default-fit percentages for comparison and the canonical HNSCC
+  signatures at the bottom.}
+  \label{tab:ad_fit}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{l r r X}
+    \hline
+    \textbf{Signature} & \textbf{Strict (\%)} & \textbf{Default (\%)} & \textbf{Proposed cause} \\
+    \hline
+    \texttt{SBS40} & 32.8 &  6.9 & unknown, correlates with age; flat profile \\
+    \texttt{SBS5}  & 20.9 & 18.0 & clock-like background, present in all tissues \\
+    \texttt{SBS26} & 11.0 &  8.6 & defective mismatch repair \\
+    \texttt{SBS89} &  8.5 &  5.2 & unknown \\
+    \texttt{SBS25} &  8.1 &  4.4 & chemotherapy (described in Hodgkin lymphoma) \\
+    \texttt{SBS1}  &  7.1 &  5.0 & deamination of methylated CpG (ageing) \\
+    \texttt{SBS6}  &  6.3 &  6.1 & defective mismatch repair \\
+    \texttt{SBS7b} &  5.3 &  4.5 & UV light \\
+    \hline
+    \texttt{SBS39} &  0.0 &  8.3 & unknown; pruned away despite 8.3\% by default \\
+    \texttt{SBS2}  &  0.0 &  1.5 & APOBEC \\
+    \texttt{SBS13} &  0.0 &  1.2 & APOBEC \\
+    \texttt{SBS4}  &  0.0 &  0.6 & tobacco smoking \\
+    \texttt{SBS16} &  0.0 &  0.0 & alcohol-associated \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Three observations:
+
+\begin{enumerate}
+  \item \textbf{Two thirds of the sample is flat background.} \texttt{SBS40} and
+        \texttt{SBS5} together take 53.7\%, and both are featureless, age-correlated
+        signatures with no specific cause. Adding \texttt{SBS1} (7.1\%), which is
+        the CpG clock, more than 60\% of this tumour's mutations are simply the
+        result of time passing.
+  \item \textbf{The expected HNSCC signatures are missing.} Tobacco
+        (\texttt{SBS4}) gets 0.6\% by default and nothing after pruning, APOBEC
+        (\texttt{SBS2}, \texttt{SBS13}) 1.5\% and 1.2\%, alcohol (\texttt{SBS16})
+        zero in both fits. Whatever drove this tumour, it did not leave a
+        recognisable exposure fingerprint in the mutation spectrum.
+  \item \textbf{Several assignments are hard to believe literally.}
+        \texttt{SBS25} is a chemotherapy signature described in Hodgkin lymphoma
+        cell lines, and we have no treatment information for this patient;
+        \texttt{SBS7b} is UV light, which is not a plausible mutagen for an internal
+        tumour. Both are more likely the fit distributing a broad, structureless
+        excess among whatever signatures happen to be broad as well. The
+        mismatch-repair pair \texttt{SBS26} and \texttt{SBS6} (17.3\% together) is
+        more interesting and would be testable with MSI status or an
+        \texttt{MLH1}/\texttt{MSH2} check, which we do not have.
+\end{enumerate}
+
+\subsection*{Why SBS40 and SBS5 cannot be separated}
+
+The most striking number in Table~\ref{tab:ad_fit} is the swap between the two
+leading signatures: \texttt{SBS5} leads the default fit (18.0\% against 6.9\%),
+while strict pruning promotes \texttt{SBS40} to first place (32.8\% against 20.9\%).
+A ranking that reverses when one changes a fitting option is not a result.
+
+Figure~\ref{fig:ad_top2} shows why this happens. Both signatures are essentially
+flat across all 96 channels, and their cosine similarity to each other is 0.831.
+\texttt{SBS40} has slightly more \texttt{C>A} and \texttt{T>G}, \texttt{SBS5}
+slightly more \texttt{T>C} and \texttt{C>T}; apart from that they are
+interchangeable. When the pruning step removes other signatures, their weight has
+to go somewhere, and it flows into whichever of the two happens to fit the residual
+marginally better.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figures/signatures/08a_ad2881_top2_strict_sigs_compare.png}
+  \caption{\texttt{SBS40} (top) and \texttt{SBS5} (middle) and their difference
+  (bottom). Two flat signatures that overlap at a cosine similarity of 0.831.}
+  \label{fig:ad_top2}
+\end{figure}
+
+\section{Bootstrapping: how much of this is stable?}
+\label{sec:bootstrap}
+
+To find out which parts of the fit survive ordinary counting noise, the fit was
+repeated on 100 multinomial bootstrap replicates of the mutation counts
+(\texttt{fit\_to\_signatures\_bootstrapped}, strict mode, \texttt{set.seed(42)}).
+Each replicate is a resampled version of the same tumour; a signature that is really
+there should come back in nearly every replicate with a similar weight.
+
+\begin{table}[H]
+  \centering
+  \caption{Bootstrap results over 100 strict replicates. ``Found'' is the
+  percentage of replicates in which the signature received a non-zero weight.}
+  \label{tab:boot}
+  \footnotesize
+  \begin{tabular}{l r r r r}
+    \hline
+    \textbf{Signature} & \textbf{Found (\%)} & \textbf{Mean (\%)} & \textbf{SD (\%)}
+      & \textbf{Single strict fit (\%)} \\
+    \hline
+    \texttt{SBS1}  & 98 &  6.8 &  2.1 &  7.1 \\
+    \texttt{SBS5}  & 95 & 25.1 & 12.5 & 20.9 \\
+    \texttt{SBS26} & 95 &  9.2 &  3.3 & 11.0 \\
+    \texttt{SBS25} & 79 &  6.8 &  4.2 &  8.1 \\
+    \texttt{SBS39} & 75 &  6.8 &  4.9 &  0.0 \\
+    \texttt{SBS7b} & 73 &  4.2 &  2.7 &  5.3 \\
+    \texttt{SBS89} & 69 &  5.9 &  4.5 &  8.5 \\
+    \texttt{SBS40} & 67 & 18.2 & 13.9 & 32.8 \\
+    \texttt{SBS6}  & 52 &  3.6 &  3.7 &  6.3 \\
+    \texttt{SBS18} & 37 &  2.2 &  3.1 &  0.0 \\
+    \hline
+    \texttt{SBS2}  & 15 &  0.4 &  0.9 &  0.0 \\
+    \texttt{SBS4}  &  8 &  0.4 &  1.5 &  0.0 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/signatures/09a_ad2881_bootstrapped_strict.png}
+  \caption{Contributed mutations per signature across the 100 replicates. Each dot
+  is one replicate; dots on the zero line are replicates in which the signature was
+  pruned away.}
+  \label{fig:boot}
+\end{figure}
+
+This is the part of the analysis that changes the conclusions, so it is worth
+reading carefully.
+
+\begin{itemize}
+  \item \textbf{The \texttt{SBS40} result does not hold.} It is found in only 67\%
+        of replicates, its mean share (18.2\%) is far below the 32.8\% of the single
+        fit, and its standard deviation (13.9\%) is almost as large as its mean. In
+        the scatter plot its cloud sits between roughly 500 and 1,500 mutations with
+        a dense bar of zeros below it: in a third of the replicates it disappears
+        completely. \texttt{SBS5}, found in 95\% of replicates, is the more
+        defensible of the two -- but with a standard deviation of 12.5\% it is not
+        precisely quantified either. The honest statement is that roughly half of
+        this tumour's mutations are flat background, without saying which of the two
+        flat signatures it is.
+  \item \textbf{\texttt{SBS1} and \texttt{SBS26} are solid.} \texttt{SBS1}
+        (98\% of replicates, SD 2.1\%) and \texttt{SBS26} (95\%, SD 3.3\%) form
+        tight clusters. These two we would report with confidence: a CpG ageing
+        clock plus a mismatch-repair-like component.
+  \item \textbf{Pruning in a single fit is unstable in both directions.}
+        \texttt{SBS39} was pruned to zero in the single strict fit, yet reappears in
+        75\% of the bootstraps with a mean of 6.8\%. A signature reported as absent
+        by one run can be present in three quarters of resamples -- a strong argument
+        for never reporting a single strict fit without resampling.
+  \item \textbf{The absence of the HNSCC signatures is itself stable.}
+        \texttt{SBS2} appears in 15\% of replicates and \texttt{SBS4} in 8\%, both
+        with means below 0.5\%; \texttt{SBS13} and \texttt{SBS16} never appear. This
+        is the one negative result we can state firmly.
+\end{itemize}
+
+\section{What to take away}
+\label{sec:sig_summary}
+
+The nine practice samples show the method at its best: when one process dominates a
+sample, refitting with pruning identifies it cleanly and the raw cosine similarities
+confirm it independently. \texttt{AD2881} shows the opposite case. Its spectrum is
+flat, no single process dominates, and the fit therefore divides the mutations among
+broad background signatures that cannot be told apart. Bootstrapping makes the
+difference measurable rather than a matter of taste: \texttt{SBS1} and
+\texttt{SBS26} are reproducible, the \texttt{SBS40}-versus-\texttt{SBS5} ranking is
+not, and the known head and neck signatures are reliably absent.

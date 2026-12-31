@@ -1,12 +1,87 @@
-\chapter{Introduction}
+\chapter{Starting point}
 \label{ch:intro}
 
-\section{Biological Basis and 96-Trinucleotide Classification}
-\label{sec:intro_biology}
+\section{The sample}
+\label{sec:sample}
 
-Somatic single-nucleotide variants (SNVs) accumulate across cancer genomes in sequence-specific patterns shaped by endogenous DNA repair defects and exogenous mutagens~\cite{alexandrov2020repertoire}. For instance, spontaneous 5-methylcytosine deamination produces \texttt{C>T} transitions at CpG dinucleotides (\texttt{N[C>T]G}), ultraviolet (UV) radiation damages dipyrimidine sites, and APOBEC cytidine deaminases target \texttt{T[C>T/G]N} motifs~\cite{alexandrov2020repertoire,kirchner2025course}. To remove strand ambiguity, every SNV is standardized to the pyrimidine of the mutated Watson--Crick base pair (\texttt{C>A}, \texttt{C>G}, \texttt{C>T}, \texttt{T>A}, \texttt{T>C}, or \texttt{T>G}), reverse-complementing purine reference alleles together with their immediate $5'$ and $3'$ neighbors. Combining these six substitution types with the $4 \times 4 = 16$ flanking trinucleotide contexts yields the standard 96-channel mutational spectrum~\cite{alexandrov2020repertoire,blokzijl2018mutationalpatterns}.
+Everything in this report is based on one tumour/normal pair provided by the course:
 
-\section{De Novo Discovery Versus Reference Signature Refitting}
-\label{sec:intro_fitting}
+\begin{center}
+\begin{tabular}{l l l}
+  \hline
+  \textbf{Sample} & \textbf{Role} & \textbf{Note} \\
+  \hline
+  \texttt{AD2881} & tumour  & head and neck squamous cell carcinoma (HNSCC) \\
+  \texttt{AD2882} & normal  & matched control \\
+  \hline
+\end{tabular}
+\end{center}
 
-While non-negative matrix factorization (NMF) can extract mutational signatures \textit{de novo} across large cohorts of hundreds of genomes, individual tumor samples or small sample sets lack the statistical power needed for stable \textit{de novo} factorization~\cite{alexandrov2020repertoire,kirchner2025course}. Instead, an observed 96-channel profile is decomposed as a non-negative linear combination of known COSMIC v3.2 reference signatures via non-negative least squares (NNLS) refitting~\cite{blokzijl2018mutationalpatterns,manders2022mutationalpatterns}. Because unconstrained NNLS frequently overfits low-burden genomes by assigning small weights to noise, \texttt{MutationalPatterns} provides strict backward pruning (\texttt{fit\_\allowbreak{}to\_\allowbreak{}signatures\_\allowbreak{}strict}), which iteratively drops the weakest signature whenever the resulting decrease in cosine similarity stays within a tolerance (\texttt{max\_delta = 0.004}), alongside multinomial bootstrap resampling to measure signature stability across collinear profiles such as \texttt{SBS5} and \texttt{SBS40}~\cite{manders2022mutationalpatterns}.
+The variants were called by the course with GATK Mutect2 in tumour/normal mode
+against GRCh38 and filtered with \texttt{FilterMutectCalls}. We work from the
+PASS-only file \texttt{AD2881.PASS.vcf.gz}, which contains \textbf{4,878 variant
+records}. Of these, 4,607 lie on the main chromosomes and 271 on alternative or
+unplaced contigs.
+
+Two numbers are useful to keep in mind while reading the rest of the report, because
+they explain a lot of what follows:
+
+\begin{itemize}
+  \item the median tumour allele fraction of the calls is only \textbf{0.12}, and
+  \item the median read depth is \textbf{32$\times$}.
+\end{itemize}
+
+In other words, a typical mutation in this sample is supported by roughly four
+reads out of thirty. This is what one expects from a biopsy in which only a minority
+of the cells are tumour cells; the structural-variant and copy-number analysis of the
+same tumour, done in the other course block, estimated a tumour purity of about 30\%,
+which fits these allele fractions well. Low allele fractions do not make the calls
+wrong, but they do mean that borderline evidence has to be treated with care.
+
+\section{The two questions}
+\label{sec:questions}
+
+A list of 4,878 somatic variants is not an answer by itself. Two different questions
+can be asked of it, and they need completely different methods.
+
+\paragraph{Which individual variants matter? (Chapter~\ref{ch:vep})}
+Almost all somatic mutations in a tumour are passengers: they happened on the way
+and do nothing. We are looking for the few that change a protein in a gene that
+matters. This is a filtering and lookup problem. We annotate every variant with
+Ensembl VEP~\cite{mclaren2016vep}, which says which gene and transcript is hit and
+how badly, adds the SIFT~\cite{ng2003sift} and PolyPhen~\cite{adzhubei2010polyphen}
+predictions for missense changes and the population frequency from gnomAD, and we
+add ClinVar~\cite{landrum2018clinvar} so that variants already reported by clinical
+laboratories are recognisable. Then we filter, and we argue about what is left.
+
+\paragraph{Which processes caused the mutations? (Chapter~\ref{ch:signatures})}
+Here the individual variant is irrelevant and the shape of the whole set is what
+counts. Different mutagens leave different fingerprints: UV light hits two
+neighbouring pyrimidines, ageing turns methylated C into T at \texttt{CpG} sites,
+APOBEC enzymes attack C in a \texttt{TCN} context. Sorting every single-nucleotide
+variant by its substitution type and its two neighbouring bases gives the standard
+96-channel spectrum, and comparing that spectrum against the COSMIC v3.2 reference
+catalogue~\cite{alexandrov2020repertoire} tells which known processes can explain it.
+We use the \texttt{MutationalPatterns} R package~\cite{manders2022mutationalpatterns,
+blokzijl2018mutationalpatterns} for this.
+
+\section{Where the code and the results are}
+\label{sec:code}
+
+Both analyses are scripted end to end and can be re-run; the scripts are in the
+project repository on the branch \texttt{ad2881-vep-mutsig}:
+
+\begin{center}
+\begin{tabular}{l l}
+  \hline
+  \textbf{Step} & \textbf{Script} \\
+  \hline
+  VEP annotation and filtering      & \texttt{ad2881\_prioritization/run\_vep\_ad2881.sh} \\
+  Parsing, plots, driver-gene check & \texttt{ad2881\_prioritization/analyze\_ad2881\_vep.R} \\
+  All mutational-signature analyses & \texttt{mutational\_signatures/run\_mutational\_signatures.R} \\
+  \hline
+\end{tabular}
+\end{center}
+
+Every number and every figure in this report comes out of those three scripts.
+The exact commands are reproduced in Appendix~\ref{app:repro}.

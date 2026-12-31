@@ -1,0 +1,326 @@
+\chapter{Which variants matter?}
+\label{ch:vep}
+
+\section{Annotating the calls with VEP}
+\label{sec:vep_run}
+
+The 4,878 PASS calls were annotated with Ensembl VEP v116.3 run offline from the
+course container, against the GRCh38 cache (GENCODE 50, dbSNP 156, gnomAD v4.1,
+COSMIC 102) with ClinVar (release 2025-09) added as a custom annotation:
+
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily, breaklines=true]
+apptainer exec --bind "${VEP_DATA}:/vep_data" --bind /data vep.sif vep \
+  --dir /vep_data --cache --offline --species homo_sapiens --assembly GRCh38 \
+  --format vcf --force_overwrite --fork 4 \
+  --pick --everything \
+  --custom /vep_data/clinvar/clinvar.vcf.gz,ClinVar,vcf,exact,0,CLNSIG,CLNREVSTAT,CLNDN \
+  --input_file AD2881.PASS.vcf.gz --output_file AD2881_PASS_vep_clinvar.txt
+\end{lstlisting}
+
+Two options deserve a comment.
+
+\begin{itemize}
+  \item \texttt{--everything} switches on the whole annotation bundle at once:
+        gene symbol, canonical/MANE transcript flags, HGVS notation, variant class,
+        biotype, SIFT, PolyPhen and the gnomAD exome and genome frequencies. These are
+        exactly the fields we filter and plot on later.
+  \item \texttt{--pick} keeps only one consequence per variant, the one on the
+        transcript VEP considers most relevant. Without it, a variant in a gene with
+        twenty transcripts produces twenty rows and every count becomes a count of
+        transcript annotations rather than of variants. With \texttt{--pick}, one row
+        is one variant, which is what we want to report. The price is that a second,
+        rarer consequence on another transcript is not shown.
+\end{itemize}
+
+The run produced \textbf{4,737 annotated variants}. The 141 missing records are
+calls on alternative and unplaced contigs (\texttt{chr2\_KI270715v1\_random} and
+similar) that the cache does not contain; they are listed in the VEP warnings file
+and all lie outside the primary assembly, so nothing of interest is lost.
+
+\section{Filtering down to a shortlist}
+\label{sec:vep_filter}
+
+Annotation alone does not reduce anything: the 4,737 variants are still mostly
+noise from the point of view of gene function. Figure~\ref{fig:cons_all} makes this
+concrete. The three largest consequence classes are intron variants (2,339),
+intergenic variants (1,672) and non-coding transcript variants (1,042). In terms of
+VEP's impact grading, \textbf{4,708 of 4,737 variants are MODIFIER}, that is, VEP has
+no reason to believe they change a protein at all. Only 12 are MODERATE, 9 are LOW
+and 8 are HIGH.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/vep/02a_consequences_all.png}
+  \caption{Consequence types across all 4,737 annotated variants. The coding
+  categories are at the bottom of the plot and are barely visible: this is why a
+  filter is needed.}
+  \label{fig:cons_all}
+\end{figure}
+
+We therefore applied the filter recommended in the course material:
+
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily, breaklines=true]
+filter_vep -i AD2881_PASS_vep_clinvar.txt -o AD2881_PASS_vep_clinvar_filtered.txt \
+  --filter "(IMPACT is HIGH or IMPACT is MODERATE) \
+            or (SIFT match deleterious or PolyPhen match probably_damaging) \
+            or (ClinVar_CLNSIG match pathogenic)"
+\end{lstlisting}
+
+The filter is a union of three independent arguments for keeping a variant, and it
+is worth being explicit about why all three are needed:
+
+\begin{enumerate}
+  \item \textbf{IMPACT HIGH or MODERATE} -- a structural argument. HIGH means the
+        protein is truncated or the splicing is destroyed (stop gained, frameshift,
+        splice acceptor/donor); MODERATE means the protein sequence changes without
+        being cut short (missense, in-frame indel). This catches damage by what the
+        variant \emph{does}, independently of any prediction.
+  \item \textbf{SIFT deleterious or PolyPhen probably damaging} -- a prediction
+        argument. For missense variants this adds evidence from sequence conservation
+        and protein structure. In practice it adds little here, because every missense
+        variant is already MODERATE; it would matter more with a stricter impact
+        criterion.
+  \item \textbf{ClinVar pathogenic} -- an evidence argument, and the one that saves
+        this analysis. It keeps variants that clinical laboratories have already
+        classified as pathogenic \emph{regardless of their predicted impact}. Without
+        this clause we would have thrown away the \texttt{TERT} promoter variant
+        discussed in Section~\ref{sec:three}, because a promoter mutation is
+        MODIFIER: it lies outside the coding sequence, so no impact rule and no
+        protein predictor flags it.
+\end{enumerate}
+
+\textbf{21 variants survive the filter}, i.e. 0.44\% of the annotated calls. That is
+a reduction factor of about 225, and it brings the list into a range where every
+variant can be inspected by hand.
+
+\section{What the 21 survivors look like}
+\label{sec:vep_overview}
+
+\begin{table}[H]
+  \centering
+  \caption{The filter in numbers: what goes in and what comes out.}
+  \label{tab:filter_summary}
+  \footnotesize
+  \begin{tabular}{l r r}
+    \hline
+    & \textbf{All annotated} & \textbf{After filter} \\
+    \hline
+    Variants                        & 4,737 & 21 \\
+    \hline
+    \multicolumn{3}{l}{\textit{Variant class}} \\
+    SNV                             & 4,109 & 15 \\
+    Substitution (MNV)              &   355 &  0 \\
+    Deletion                        &   215 &  5 \\
+    Insertion                       &    58 &  1 \\
+    \hline
+    \multicolumn{3}{l}{\textit{Predicted impact}} \\
+    HIGH                            &     8 &  8 \\
+    MODERATE                        &    12 & 12 \\
+    LOW                             &     9 &  0 \\
+    MODIFIER                        & 4,708 &  1 \\
+    \hline
+    \multicolumn{3}{l}{\textit{Other}} \\
+    Protein-coding biotype          & --    & 21 \\
+    In the course cancer gene list  & --    &  5 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:filter_summary} shows that the filter behaves exactly as designed:
+it keeps all 8 HIGH and all 12 MODERATE variants, drops the 9 LOW ones (synonymous
+changes and similar), and lets through a single MODIFIER variant, the \texttt{TERT}
+promoter mutation, via the ClinVar clause. All 21 survivors sit in protein-coding
+transcripts.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/vep/01_variant_classes.png}
+  \\[0.4em]
+  \includegraphics[width=0.78\textwidth]{figures/vep/02b_consequences_filtered.png}
+  \caption{Variant classes before and after filtering (top; note the different
+  x-axis scales) and the consequence types of the 21 survivors, coloured by impact
+  (bottom).}
+  \label{fig:classes_cons}
+\end{figure}
+
+The surviving consequences are 10 missense variants, 4 frameshifts, 3 stop-gained,
+2 in-frame deletions, 1 splice-acceptor variant and the 1 upstream (promoter)
+variant. Indels are strongly enriched by the filter: they are 5.8\% of all
+annotated calls but 29\% of the shortlist, which makes sense, as a small indel in
+a coding exon is nearly always either a frameshift or an in-frame deletion, while
+most SNVs are silent or non-coding.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/vep/04_sift_polyphen_filtered.png}
+  \caption{SIFT and PolyPhen scores for the missense variants on the shortlist.
+  The 11 non-missense variants (truncating, splice, in-frame and promoter) have no
+  score and are not shown.}
+  \label{fig:sift_polyphen}
+\end{figure}
+
+Figure~\ref{fig:sift_polyphen} is a useful reminder of how weak these predictors
+are on their own. Of the 10 missense variants, SIFT calls 3 deleterious, 3
+deleterious with low confidence and 4 tolerated; PolyPhen calls only 3 probably
+damaging and 6 benign. The two predictors agree on the three strongest candidates
+(\texttt{PID1}, \texttt{USP17L22}, \texttt{SF3B3}) and disagree elsewhere, and none
+of these three genes is a cancer gene. Conversely the two most important variants in
+this sample, in \texttt{TP53} and \texttt{CDKN2A}, have no SIFT or PolyPhen score at
+all because they are not missense changes. Prediction scores are therefore a
+tie-breaker, not a ranking criterion.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figures/vep/05_clinvar_filtered.png}
+  \\[0.4em]
+  \includegraphics[width=0.62\textwidth]{figures/vep/06_gnomad_af_by_impact.png}
+  \caption{ClinVar status of the 21 survivors (top) and their population frequency
+  in gnomAD, where available, split by impact (bottom).}
+  \label{fig:clinvar_af}
+\end{figure}
+
+ClinVar knows only 3 of the 21: one pathogenic (\texttt{TP53}), one likely
+pathogenic (\texttt{TERT}) and one of uncertain significance (\texttt{FGFR1}). The
+remaining 18 are absent from the database, which is normal for private somatic
+mutations and is not an argument against them.
+
+The population frequencies tell the same story from the other side
+(Figure~\ref{fig:clinvar_af}, bottom): where a gnomAD frequency exists at all it is
+of the order of $10^{-5}$ to $10^{-4}$, and most variants are absent from gnomAD
+entirely. Nothing on the shortlist looks like a common polymorphism that slipped
+through the somatic filtering, which is a reassuring sanity check on the
+tumour/normal calling.
+
+Finally, intersecting the shortlist with the course cancer gene list
+(\texttt{cancerGeneList.txt}, 1,000+ curated cancer genes) leaves \textbf{5 variants
+in 5 genes}: \texttt{TP53}, \texttt{CDKN2A}, \texttt{TERT}, \texttt{FGFR1} and
+\texttt{RNF213}. These are the candidates worth arguing about.
+
+\section{Three variants we consider relevant}
+\label{sec:three}
+
+\begin{table}[H]
+  \centering
+  \caption{The three selected variants, with the read-level evidence taken from the
+  Mutect2 VCF (reference,alternative read counts in tumour and normal).}
+  \label{tab:three}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{l l l r X}
+    \hline
+    \textbf{Gene} & \textbf{Change} & \textbf{Consequence} & \textbf{Tumour AF} & \textbf{Evidence} \\
+    \hline
+    \texttt{TP53}   & \texttt{p.Arg213Ter}        & stop gained (HIGH)    & 0.196 & 27,5 tumour / 55,0 normal; ClinVar pathogenic \\
+    \texttt{CDKN2A} & \texttt{p.Thr18\_Ala19del}  & in-frame del (MOD.)   & 0.178 & 44,9 tumour / 66,0 normal; absent from gnomAD \\
+    \texttt{TERT}   & \texttt{c.-124C>T} (promoter) & upstream (MODIFIER) & 0.131 & 34,4 tumour / 19,0 normal; ClinVar likely pathogenic \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsection*{1. \texttt{TP53} \texttt{chr17:7674894} \texttt{G>A}, \texttt{p.Arg213Ter}}
+
+A nonsense mutation that replaces arginine 213 with a stop codon, in exon 6 of the
+MANE Select transcript of \texttt{TP53}, i.e. in the middle of the DNA-binding
+domain. The resulting protein loses everything from residue 213 onwards and cannot
+work as a transcription factor.
+
+Why we include it:
+\begin{itemize}
+  \item \textbf{Mechanism.} \texttt{TP53} is a tumour suppressor, so a truncating
+        mutation is the textbook way to inactivate it. No prediction is required to
+        believe that a stop codon at position 213 of 393 is damaging.
+  \item \textbf{Evidence.} ClinVar classifies it as pathogenic with multiple
+        submitters and no conflicts, explicitly listing squamous cell carcinoma of
+        the head and neck among the conditions. It carries six COSMIC identifiers,
+        so it is recurrent in tumours. It is essentially absent from gnomAD
+        ($1.4\times10^{-6}$), so it is not a polymorphism.
+  \item \textbf{Context.} \texttt{TP53} is mutated in roughly three quarters of
+        HPV-negative HNSCC~\cite{tcga2015hnsc}, so finding it here is expected rather than surprising,
+        and its presence supports the HPV-negative, carcinogen-driven subtype.
+  \item \textbf{Read support.} 5 of 32 tumour reads carry the variant and 0 of 55
+        normal reads do, which is clean for a sample of this purity.
+\end{itemize}
+
+\subsection*{2. \texttt{CDKN2A} \texttt{chr9:21974770} \texttt{CGGCCGT>C},
+\texttt{p.Thr18\_Ala19del}}
+
+A six-base deletion removing two amino acids from exon 1 of the MANE Select
+transcript of \texttt{CDKN2A}, the gene encoding p16\textsuperscript{INK4a}. The
+reading frame is preserved, so the protein is made but shortened within its
+N-terminal region.
+
+Why we include it:
+\begin{itemize}
+  \item \textbf{Mechanism.} \texttt{CDKN2A} is the second classic tumour suppressor
+        of HNSCC~\cite{tcga2015hnsc} after \texttt{TP53}: p16 blocks CDK4/6, and losing it releases the
+        cell cycle at the G1/S checkpoint. Together with the \texttt{TP53} hit, this
+        is the canonical two-hit pattern of this tumour type.
+  \item \textbf{Evidence.} It is the single best-supported variant on the whole
+        shortlist: 9 alternative reads out of 53 in the tumour, 0 of 66 in the
+        normal, and by far the highest Mutect2 likelihood score of the three
+        (\texttt{TLOD}~=~29.4 against 9.8 for \texttt{TP53}). It is absent from both
+        gnomAD and ClinVar, which is consistent with a private somatic event.
+  \item \textbf{Caveat we are aware of.} Because it is an in-frame deletion, neither
+        SIFT nor PolyPhen scores it, and ClinVar has never seen it. Its relevance
+        rests on the gene and on the position being inside the functional domain,
+        not on a database lookup. A deletion of two residues is also a milder lesion
+        than the deletions or promoter methylation events that usually inactivate
+        \texttt{CDKN2A}, so we would want a functional or copy-number check before
+        calling it a confirmed driver.
+\end{itemize}
+
+\subsection*{3. \texttt{TERT} \texttt{chr5:1295113} \texttt{G>A}, promoter}
+
+A single-base change 45~bp upstream of the \texttt{TERT} transcription start site.
+This is the recurrent \texttt{C228T} promoter hotspot~\cite{chen2013tert}, the most
+frequent non-coding somatic mutation known in human cancer: it creates a new ETS/GABP
+transcription factor binding site and switches telomerase back on, which allows the
+cells to divide indefinitely.
+
+Why we include it:
+\begin{itemize}
+  \item \textbf{Mechanism.} It is an activating mutation in an oncogene, and it acts
+        on expression rather than on protein sequence. It complements the two
+        tumour-suppressor hits above: lose the brakes (\texttt{TP53},
+        \texttt{CDKN2A}), then add immortalisation (\texttt{TERT}).
+  \item \textbf{Evidence.} ClinVar lists it as likely pathogenic with multiple
+        submitters and no conflicts, with six supporting publications. It has an rs
+        identifier but a population frequency of only $1.25\times10^{-4}$, so it is
+        rare in the general population. 4 of 38 tumour reads carry it, 0 of 19 in the
+        normal.
+  \item \textbf{Why it is the interesting one methodologically.} VEP gives it
+        IMPACT MODIFIER, and both protein predictors are silent, because nothing in
+        the protein changes. Any filter based on predicted coding impact alone would
+        have deleted the most informative non-coding variant in the sample. It is
+        only on our shortlist because the filter also asks ClinVar.
+\end{itemize}
+
+\subsection*{Why not the other two cancer-gene hits}
+
+\texttt{FGFR1} \texttt{p.Glu467Lys} is a missense variant in an oncogene, which
+sounds promising, but SIFT only calls it deleterious with low confidence, PolyPhen
+calls it benign (0.029), ClinVar lists it as of uncertain significance, and the
+position is not a known activating hotspot. \texttt{RNF213} \texttt{p.Asp2508Asn} is
+tolerated by SIFT and benign by PolyPhen; \texttt{RNF213} is a very large gene and
+therefore a frequent passenger target. We mention both for completeness but do not
+claim them as drivers.
+
+\section{Honest limits of this part}
+\label{sec:vep_limits}
+
+\begin{itemize}
+  \item \textbf{Low tumour purity.} With allele fractions around 0.1--0.2, a
+        subclonal driver present in only part of the tumour would be supported by
+        one or two reads and would not have been called at all. The shortlist is
+        biased towards clonal events.
+  \item \textbf{\texttt{--pick} hides alternative consequences.} Each variant is
+        judged on one transcript only. A variant that is intronic on the picked
+        transcript but exonic on another is invisible to our filter.
+  \item \textbf{The filter is a union, not a ranking.} It is deliberately generous,
+        so the 21 survivors are candidates, not findings. The actual prioritisation
+        is the manual argument in Section~\ref{sec:three}, which uses gene identity,
+        mutation mechanism and read support, not the filter.
+  \item \textbf{No copy-number or structural context here.} \texttt{CDKN2A} in
+        particular is more often lost by deletion than by point mutation, and that
+        question belongs to the copy-number analysis, not to this VCF.
+\end{itemize}

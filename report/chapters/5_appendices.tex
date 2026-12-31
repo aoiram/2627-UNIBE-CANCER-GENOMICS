@@ -1,41 +1,120 @@
-\chapter{Supplementary Table}
+\chapter{Supplementary tables}
 \label{app:tables}
-
-Table~\ref{tab:app_s9_strict} compiles the complete strict-fit relative signature contributions (\texttt{max\_delta = 0.004}) across the nine GRCh37 benchmark samples (\texttt{samples9\_\allowbreak{}strict\_\allowbreak{}rel\_\allowbreak{}contrib\_\allowbreak{}pct.tsv}) for all 20 COSMIC v3.2 signatures with non-zero exposure in at least one sample.
 
 \begin{table}[H]
   \centering
-  \caption{Strict-fit relative contributions (\%) across \texttt{sample\_01}--\texttt{sample\_09} (s01--s09) for all 20 active GRCh37 COSMIC v3.2 signatures (the remaining 40 signatures are 0\% in all samples).}
+  \caption{Strict-fit relative contributions (\%) for the nine practice samples
+  (\texttt{s01}--\texttt{s09}). Only the 20 signatures with a non-zero weight in at
+  least one sample are listed; the other 40 are zero everywhere.}
   \label{tab:app_s9_strict}
   \footnotesize
   \setlength{\tabcolsep}{3.5pt}
   \renewcommand{\arraystretch}{0.95}
   \begin{tabular}{l r r r r r r r r r}
     \hline
-    \textbf{Signature} & \textbf{s01} & \textbf{s02} & \textbf{s03} & \textbf{s04} & \textbf{s05} & \textbf{s06} & \textbf{s07} & \textbf{s08} & \textbf{s09} \\
+    \textbf{Signature} & \textbf{s01} & \textbf{s02} & \textbf{s03} & \textbf{s04}
+      & \textbf{s05} & \textbf{s06} & \textbf{s07} & \textbf{s08} & \textbf{s09} \\
     \hline
-    \texttt{SBS1}   & 12.692 & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 0      \\
-    \texttt{SBS2}   & 0      & 0      & 0      & 0      & 0      & 32.268 & 12.231 & 47.537 & 0      \\
-    \texttt{SBS3}   & 0      & 0      & 0      & 0      & 0      & 0      & 63.525 & 0      & 0      \\
-    \texttt{SBS4}   & 0      & 0      & 0      & 53.788 & 0      & 0      & 0      & 0      & 11.225 \\
-    \texttt{SBS7a}  & 0      & 30.613 & 44.903 & 6.752  & 39.475 & 0      & 0      & 0      & 0      \\
-    \texttt{SBS7b}  & 0      & 69.387 & 31.648 & 0      & 60.525 & 0      & 0      & 0      & 5.284  \\
-    \texttt{SBS7c}  & 0      & 0      & 9.206  & 0      & 0      & 0      & 0      & 0      & 0      \\
-    \texttt{SBS10b} & 0      & 0      & 0      & 0      & 0      & 9.931  & 0      & 0      & 0      \\
-    \texttt{SBS13}  & 0      & 0      & 0      & 0      & 0      & 57.801 & 24.243 & 25.516 & 0      \\
-    \texttt{SBS15}  & 58.445 & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 0      \\
-    \texttt{SBS20}  & 12.345 & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 0      \\
-    \texttt{SBS24}  & 0      & 0      & 0      & 7.799  & 0      & 0      & 0      & 0      & 0      \\
-    \texttt{SBS29}  & 0      & 0      & 0      & 5.455  & 0      & 0      & 0      & 0      & 53.357 \\
-    \texttt{SBS30}  & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 26.947 & 0      \\
-    \texttt{SBS31}  & 0      & 0      & 14.244 & 0      & 0      & 0      & 0      & 0      & 0      \\
-    \texttt{SBS39}  & 0      & 0      & 0      & 10.591 & 0      & 0      & 0      & 0      & 21.275 \\
-    \texttt{SBS42}  & 0      & 0      & 0      & 10.682 & 0      & 0      & 0      & 0      & 0      \\
-    \texttt{SBS87}  & 16.518 & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 0      \\
-    \texttt{SBS91}  & 0      & 0      & 0      & 4.934  & 0      & 0      & 0      & 0      & 0      \\
-    \texttt{SBS93}  & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 8.859  \\
+    \texttt{SBS1}   & 12.7 & 0    & 0    & 0    & 0    & 0    & 0    & 0    & 0    \\
+    \texttt{SBS2}   & 0    & 0    & 0    & 0    & 0    & 32.3 & 12.2 & 47.5 & 0    \\
+    \texttt{SBS3}   & 0    & 0    & 0    & 0    & 0    & 0    & 63.5 & 0    & 0    \\
+    \texttt{SBS4}   & 0    & 0    & 0    & 53.8 & 0    & 0    & 0    & 0    & 11.2 \\
+    \texttt{SBS7a}  & 0    & 30.6 & 44.9 & 6.8  & 39.5 & 0    & 0    & 0    & 0    \\
+    \texttt{SBS7b}  & 0    & 69.4 & 31.6 & 0    & 60.5 & 0    & 0    & 0    & 5.3  \\
+    \texttt{SBS7c}  & 0    & 0    & 9.2  & 0    & 0    & 0    & 0    & 0    & 0    \\
+    \texttt{SBS10b} & 0    & 0    & 0    & 0    & 0    & 9.9  & 0    & 0    & 0    \\
+    \texttt{SBS13}  & 0    & 0    & 0    & 0    & 0    & 57.8 & 24.2 & 25.5 & 0    \\
+    \texttt{SBS15}  & 58.4 & 0    & 0    & 0    & 0    & 0    & 0    & 0    & 0    \\
+    \texttt{SBS20}  & 12.3 & 0    & 0    & 0    & 0    & 0    & 0    & 0    & 0    \\
+    \texttt{SBS24}  & 0    & 0    & 0    & 7.8  & 0    & 0    & 0    & 0    & 0    \\
+    \texttt{SBS29}  & 0    & 0    & 0    & 5.5  & 0    & 0    & 0    & 0    & 53.4 \\
+    \texttt{SBS30}  & 0    & 0    & 0    & 0    & 0    & 0    & 0    & 26.9 & 0    \\
+    \texttt{SBS31}  & 0    & 0    & 14.2 & 0    & 0    & 0    & 0    & 0    & 0    \\
+    \texttt{SBS39}  & 0    & 0    & 0    & 10.6 & 0    & 0    & 0    & 0    & 21.3 \\
+    \texttt{SBS42}  & 0    & 0    & 0    & 10.7 & 0    & 0    & 0    & 0    & 0    \\
+    \texttt{SBS87}  & 16.5 & 0    & 0    & 0    & 0    & 0    & 0    & 0    & 0    \\
+    \texttt{SBS91}  & 0    & 0    & 0    & 4.9  & 0    & 0    & 0    & 0    & 0    \\
+    \texttt{SBS93}  & 0    & 0    & 0    & 0    & 0    & 0    & 0    & 0    & 8.9  \\
     \hline
   \end{tabular}
 \end{table}
 
-Across the 60 GRCh37 COSMIC v3.2 signatures evaluated, 40 remain at 0\% in every sample after strict pruning, while the 20 retained signatures in Table~\ref{tab:app_s9_strict} organize cleanly along the four biological groups observed in Chapter~\ref{ch:signatures}. Specifically, \texttt{s02}, \texttt{s03}, and \texttt{s05} are dominated by UV signatures (\texttt{SBS7a}--\texttt{SBS7c}, totaling 85.8\%--100\%); \texttt{s06}, \texttt{s07}, and \texttt{s08} share APOBEC activity (\texttt{SBS2} and \texttt{SBS13}); \texttt{s01} is uniquely driven by MMR-linked \texttt{SBS15} and \texttt{SBS20} together with \texttt{SBS1} and \texttt{SBS87}; and \texttt{s04} and \texttt{s09} share \texttt{C>A}-rich \texttt{SBS4}, \texttt{SBS29}, and \texttt{SBS39}. At the same time, isolated high weights in the lowest-burden genomes—such as \texttt{SBS3} (63.525\%) in 66-SNV \texttt{s07} and \texttt{SBS30} (26.947\%) in 52-SNV \texttt{s08}—illustrate how small mutation counts can still trigger sparse-fitting substitutions when multiple COSMIC profiles share broad features.
+\begin{table}[H]
+  \centering
+  \caption{All 21 variants that pass the filter, ordered by impact. Read counts are
+  reference,alternative in the tumour. ``CG'' marks genes present in the course
+  cancer gene list.}
+  \label{tab:app_21}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\textwidth}{l l X l l r c}
+    \hline
+    \textbf{Gene} & \textbf{Consequence} & \textbf{Protein} & \textbf{SIFT} &
+    \textbf{PolyPhen} & \textbf{AF} & \textbf{CG} \\
+    \hline
+    \texttt{TP53}     & stop gained     & p.Arg213Ter        & --          & --      & 0.196 & $\bullet$ \\
+    \texttt{RAB7B}    & stop gained     & p.Lys5Ter          & --          & --      & 0.113 & \\
+    \texttt{ASTN2}    & stop gained     & p.Gln556Ter        & --          & --      & 0.139 & \\
+    \texttt{RSBN1}    & frameshift      & p.Arg117ProfsTer21 & --          & --      & 0.113 & \\
+    \texttt{INTS1}    & frameshift      & p.Asn1895ThrfsTer11& --          & --      & 0.096 & \\
+    \texttt{HEATR3}   & frameshift      & p.Val590GlyfsTer12 & --          & --      & 0.080 & \\
+    \texttt{ZNF18}    & frameshift      & p.His180ProfsTer8  & --          & --      & 0.180 & \\
+    \texttt{CDC42BPA} & splice acceptor & --                 & --          & --      & 0.211 & \\
+    \hline
+    \texttt{CDKN2A}   & in-frame del    & p.Thr18\_Ala19del  & --          & --      & 0.178 & $\bullet$ \\
+    \texttt{LMTK3}    & in-frame del    & p.Thr995\_Leu1009del & --        & --      & 0.074 & \\
+    \texttt{FGFR1}    & missense        & p.Glu467Lys        & delet. (low) & benign & 0.100 & $\bullet$ \\
+    \texttt{RNF213}   & missense        & p.Asp2508Asn       & tolerated   & benign  & 0.241 & $\bullet$ \\
+    \texttt{PID1}     & missense        & p.Glu170Lys        & deleterious & prob. dam. & 0.116 & \\
+    \texttt{USP17L22} & missense        & p.Val354Ile        & deleterious & prob. dam. & 0.119 & \\
+    \texttt{SF3B3}    & missense        & p.Ala1216Thr       & deleterious & prob. dam. & 0.136 & \\
+    \texttt{NYNRIN}   & missense        & p.Pro756Leu        & delet. (low) & benign & 0.123 & \\
+    \texttt{SEC14L1}  & missense        & p.Cys258Tyr        & delet. (low) & benign & 0.075 & \\
+    \texttt{ZNF398}   & missense        & p.Ala365Ser        & tolerated   & benign  & 0.143 & \\
+    \texttt{CRISPLD1} & missense        & p.Asp246Tyr        & tolerated   & benign  & 0.124 & \\
+    \texttt{RLIM}     & missense        & p.Ser501Leu        & tolerated   & unknown & 0.190 & \\
+    \hline
+    \texttt{TERT}     & upstream (promoter) & --             & --          & --      & 0.131 & $\bullet$ \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\chapter{Reproducing the analysis}
+\label{app:repro}
+
+\section{Variant prioritisation}
+
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily, breaklines=true]
+# 1. Annotate and filter (writes AD2881_PASS_vep_clinvar[_filtered].txt)
+bash ad2881_prioritization/run_vep_ad2881.sh
+
+# 2. Parse the VEP output, make the plots, intersect with the cancer gene list
+Rscript ad2881_prioritization/analyze_ad2881_vep.R
+\end{lstlisting}
+
+Inputs: \texttt{AD2881.PASS.vcf.gz} and the VEP cache, ClinVar VCF and
+\texttt{cancerGeneList.txt} from \texttt{/data/courses/cancergenomics/2026/VEP/}.
+The R script needs \texttt{tidyverse}, \texttt{ggbeeswarm} and \texttt{gridExtra},
+and writes the plots of Chapter~\ref{ch:vep} plus the tables
+\texttt{ad2881\_driver\_hits.tsv} and \texttt{ad2881\_driver\_hits\_summary.tsv}.
+
+\section{Mutational signatures}
+
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily, breaklines=true]
+# Installs are described in the course script installation.R
+Rscript mutational_signatures/run_mutational_signatures.R
+\end{lstlisting}
+
+The script needs \texttt{MutationalPatterns}, \texttt{BSgenome.Hsapiens.UCSC.hg19}
+(for the nine practice samples) and \texttt{BSgenome.Hsapiens.UCSC.hg38} (for
+\texttt{AD2881}). It writes every plot of Chapter~\ref{ch:signatures} and the
+tables used for Tables~\ref{tab:nine_fit}, \ref{tab:ad_fit}, \ref{tab:boot} and
+\ref{tab:app_s9_strict}. The bootstrap uses \texttt{set.seed(42)} and is
+reproducible.
+
+\section{Output paths}
+
+All figures in this report were copied into \texttt{report/figures/vep/} and
+\texttt{report/figures/signatures/} from the script output directories
+\texttt{ad2881\_prioritization/plots/} and
+\texttt{mutational\_signatures/plots/}.
