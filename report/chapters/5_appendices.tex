@@ -1,0 +1,41 @@
+\chapter{Supplementary Table}
+\label{app:tables}
+
+Table~\ref{tab:app_s9_strict} compiles the complete strict-fit relative signature contributions (\texttt{max\_delta = 0.004}) across the nine GRCh37 benchmark samples (\texttt{samples9\_\allowbreak{}strict\_\allowbreak{}rel\_\allowbreak{}contrib\_\allowbreak{}pct.tsv}) for all 20 COSMIC v3.2 signatures with non-zero exposure in at least one sample.
+
+\begin{table}[H]
+  \centering
+  \caption{Strict-fit relative contributions (\%) across \texttt{sample\_01}--\texttt{sample\_09} (s01--s09) for all 20 active GRCh37 COSMIC v3.2 signatures (the remaining 40 signatures are 0\% in all samples).}
+  \label{tab:app_s9_strict}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{0.95}
+  \begin{tabular}{l r r r r r r r r r}
+    \hline
+    \textbf{Signature} & \textbf{s01} & \textbf{s02} & \textbf{s03} & \textbf{s04} & \textbf{s05} & \textbf{s06} & \textbf{s07} & \textbf{s08} & \textbf{s09} \\
+    \hline
+    \texttt{SBS1}   & 12.692 & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 0      \\
+    \texttt{SBS2}   & 0      & 0      & 0      & 0      & 0      & 32.268 & 12.231 & 47.537 & 0      \\
+    \texttt{SBS3}   & 0      & 0      & 0      & 0      & 0      & 0      & 63.525 & 0      & 0      \\
+    \texttt{SBS4}   & 0      & 0      & 0      & 53.788 & 0      & 0      & 0      & 0      & 11.225 \\
+    \texttt{SBS7a}  & 0      & 30.613 & 44.903 & 6.752  & 39.475 & 0      & 0      & 0      & 0      \\
+    \texttt{SBS7b}  & 0      & 69.387 & 31.648 & 0      & 60.525 & 0      & 0      & 0      & 5.284  \\
+    \texttt{SBS7c}  & 0      & 0      & 9.206  & 0      & 0      & 0      & 0      & 0      & 0      \\
+    \texttt{SBS10b} & 0      & 0      & 0      & 0      & 0      & 9.931  & 0      & 0      & 0      \\
+    \texttt{SBS13}  & 0      & 0      & 0      & 0      & 0      & 57.801 & 24.243 & 25.516 & 0      \\
+    \texttt{SBS15}  & 58.445 & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 0      \\
+    \texttt{SBS20}  & 12.345 & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 0      \\
+    \texttt{SBS24}  & 0      & 0      & 0      & 7.799  & 0      & 0      & 0      & 0      & 0      \\
+    \texttt{SBS29}  & 0      & 0      & 0      & 5.455  & 0      & 0      & 0      & 0      & 53.357 \\
+    \texttt{SBS30}  & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 26.947 & 0      \\
+    \texttt{SBS31}  & 0      & 0      & 14.244 & 0      & 0      & 0      & 0      & 0      & 0      \\
+    \texttt{SBS39}  & 0      & 0      & 0      & 10.591 & 0      & 0      & 0      & 0      & 21.275 \\
+    \texttt{SBS42}  & 0      & 0      & 0      & 10.682 & 0      & 0      & 0      & 0      & 0      \\
+    \texttt{SBS87}  & 16.518 & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 0      \\
+    \texttt{SBS91}  & 0      & 0      & 0      & 4.934  & 0      & 0      & 0      & 0      & 0      \\
+    \texttt{SBS93}  & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 0      & 8.859  \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Across the 60 GRCh37 COSMIC v3.2 signatures evaluated, 40 remain at 0\% in every sample after strict pruning, while the 20 retained signatures in Table~\ref{tab:app_s9_strict} organize cleanly along the four biological groups observed in Chapter~\ref{ch:signatures}. Specifically, \texttt{s02}, \texttt{s03}, and \texttt{s05} are dominated by UV signatures (\texttt{SBS7a}--\texttt{SBS7c}, totaling 85.8\%--100\%); \texttt{s06}, \texttt{s07}, and \texttt{s08} share APOBEC activity (\texttt{SBS2} and \texttt{SBS13}); \texttt{s01} is uniquely driven by MMR-linked \texttt{SBS15} and \texttt{SBS20} together with \texttt{SBS1} and \texttt{SBS87}; and \texttt{s04} and \texttt{s09} share \texttt{C>A}-rich \texttt{SBS4}, \texttt{SBS29}, and \texttt{SBS39}. At the same time, isolated high weights in the lowest-burden genomes—such as \texttt{SBS3} (63.525\%) in 66-SNV \texttt{s07} and \texttt{SBS30} (26.947\%) in 52-SNV \texttt{s08}—illustrate how small mutation counts can still trigger sparse-fitting substitutions when multiple COSMIC profiles share broad features.
