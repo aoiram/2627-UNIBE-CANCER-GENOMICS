@@ -17,28 +17,4 @@ data/
 **.json
 
 # LaTeX build artifacts
-report/auxil/
-report/out/
-report/_minted*/
-report/**/*.aux
-report/**/*.bbl
-report/**/*.bcf
-report/**/*.blg
-report/**/*.fdb_latexmk
-report/**/*.fls
-report/**/*.idx
-report/**/*.ilg
-report/**/*.ind
-report/**/*.lof
-report/**/*.log
-report/**/*.lot
-report/**/*.nav
-report/**/*.out
-report/**/*.run.xml
-report/**/*.snm
-report/**/*.synctex.gz
-report/**/*.synctex(busy)
-report/**/*.toc
-report/**/*.vrb
-report/**/*.xdv
-*:Zone.Identifier
+!report/**

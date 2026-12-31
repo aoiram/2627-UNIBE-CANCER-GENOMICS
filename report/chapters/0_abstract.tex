@@ -1,0 +1,34 @@
+\chapter*{What this report contains}
+\markboth{What this report contains}{}
+\addcontentsline{toc}{chapter}{What this report contains}
+
+This report covers days 3 and 4 of the cancer genomics practical, handed in as one
+document. Both days use the same tumour: \texttt{AD2881}, a head and neck squamous
+cell carcinoma sequenced together with its matched normal \texttt{AD2882}
+(GRCh38, Mutect2 calls provided by the course).
+
+\begin{itemize}
+  \item \textbf{Chapter~\ref{ch:vep} -- Which variants matter?}
+        We annotate the 4,878 PASS calls with VEP, filter them down to a shortlist
+        of 21, look at what kind of variants survive, and pick the three that we
+        think are relevant for this tumour.
+  \item \textbf{Chapter~\ref{ch:signatures} -- Which processes caused the mutations?}
+        We first use the nine practice samples to see how signature refitting behaves
+        when it works well, then fit \texttt{AD2881} against COSMIC v3.2 and check
+        with bootstrapping how much of the answer we can actually trust.
+\end{itemize}
+
+The variant calling of days 1 and 2 is not described here, as agreed in the course
+instructions: only the scripts are handed in, and they live in \texttt{src/pipeline/}
+of the project repository.
+
+\paragraph{Short answer.}
+The tumour carries a classic HNSCC driver combination: a nonsense mutation in
+\texttt{TP53}, an in-frame deletion in \texttt{CDKN2A} and a \texttt{TERT} promoter
+variant. The mutational spectrum, in contrast, is flat and unremarkable: it is
+dominated by the two age-related background signatures \texttt{SBS5} and
+\texttt{SBS40}, which are so similar to each other that the fit cannot reliably tell
+them apart, and it shows none of the tobacco or APOBEC signal usually expected in
+this cancer type.
+
+\cleardoublepage
