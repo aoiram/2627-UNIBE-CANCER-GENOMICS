@@ -1,0 +1,25 @@
+\chapter*{Abstract}
+\markboth{Abstract}{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This report combines the variant prioritization and mutational signature analyses
+for the head and neck squamous cell carcinoma (HNSCC) sample \texttt{AD2881}
+(GRCh38, 4,878 PASS somatic variants called with GATK Mutect2). In the first part,
+functional annotation with Ensembl VEP and ClinVar is used to filter candidate
+driver mutations. In the second part, single-base substitution (SBS) spectra are
+refitted to the COSMIC v3.2 catalog using \texttt{MutationalPatterns}, first on
+nine GRCh37 reference samples to evaluate backward pruning and then on
+\texttt{AD2881} with 100 bootstrap replicates.
+
+Out of 4,737 VEP-annotated variants in \texttt{AD2881}, filtering retains 21
+candidates, including five in curated cancer genes. Three mutations form a typical
+HPV-negative HNSCC driver profile: \texttt{TP53} \texttt{p.Arg213Ter},
+\texttt{CDKN2A} \texttt{p.Thr18\_Ala19del}, and the \texttt{TERT} promoter hotspot
+\texttt{c.-124C>T}. By contrast, the 96-channel spectrum of \texttt{AD2881}
+(3,992 primary-assembly SNVs) is broad and flat. Strict refitting assigns most
+mutations to the collinear clock-like signatures \texttt{SBS40} (32.8\%) and
+\texttt{SBS5} (20.9\%), while bootstrap resampling confirms smaller reproducible
+contributions from \texttt{SBS1} and \texttt{SBS26} and no detectable tobacco
+(\texttt{SBS4}) or APOBEC (\texttt{SBS2}, \texttt{SBS13}) activity.
+
+\cleardoublepage

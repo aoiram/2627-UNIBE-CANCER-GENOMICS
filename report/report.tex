@@ -15,13 +15,18 @@
 % \newif\ifisdraft\isdrafttrue
 \newif\ifisdraft\isdraftfalse
 
+\usepackage{flafter}
+\usepackage{placeins}
+\usepackage{pdflscape}
+\usepackage{booktabs}
+\usepackage{subcaption}
 \usepackage{hyperref}
 \hypersetup{
     colorlinks=true,
     linkcolor=black,
     filecolor=black,
     urlcolor=blue,
-    pdftitle={report},
+    pdftitle={AD2881 variant prioritization and mutational signatures},
     pdfpagemode=FullScreen,
 }
 
@@ -32,8 +37,8 @@
 \newcommand{\docLogo}{template/logo_unibern.png}
 % \newcommand{\docLogo}{template/logo_unifr.png}
 
-\newcommand{\docTitle}{Mutational Signature Analysis}
-\newcommand{\docSubtitle}{Cancer Genomics}%laisser vide si pas de sous-titre
+\newcommand{\docTitle}{Variant Prioritization and Mutational Signatures}
+\newcommand{\docSubtitle}{Cancer Genomics -- HNSCC sample AD2881}%laisser vide si pas de sous-titre
 \newcommand{\docAuthor}{M. Amos, I. Ambrogetti, M. Valdivia} 
 
 \newcommand{\docAcademicYears}{2026-2027}
@@ -54,14 +59,24 @@
 \usepackage{float}
 
 \raggedbottom
-\setlength{\intextsep}{7pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{5pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
 \setlength{\belowcaptionskip}{2pt}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
 \captionsetup{font=small}
-\setlist[itemize]{topsep=3pt,itemsep=1.5pt,parsep=1.5pt}
+\setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=1pt}
+\setlist[enumerate]{topsep=2pt,itemsep=1pt,parsep=1pt}
 
 %\graphicspath{images/}
-\usepackage{hyperref}%Doit etre le dernier package
 
 \begin{document}
 
@@ -78,7 +93,7 @@
         linkcolor=black
     }
     \markboth{Table of contents}{}
-    \tableofcontents
+    {\setlength{\parskip}{2pt}\tableofcontents}
     \label{endoftoc}
     \clearpage
     \hypersetup{
@@ -96,7 +111,9 @@
 
     \input{chapters/1_introduction}
 
-    \input{chapters/3_results}
+    \input{chapters/2_variant_prioritization}
+
+    \input{chapters/3_signatures}
 
     \input{chapters/4_conclusion}
 
@@ -115,15 +132,17 @@
         citecolor=blue,
         linkcolor=black
     }
+    \cleardoublepage
     \phantomsection
+    \addcontentsline{toc}{chapter}{List of Figures}
+    \markboth{List of Figures}{List of Figures}
     \listoffigures
-    \addcontentsline{toc}{chapter}{Table of figures}
-    \markboth{Table of figures}{Table of figures}
 
+    \cleardoublepage
     \phantomsection
+    \addcontentsline{toc}{chapter}{List of Tables}
+    \markboth{List of Tables}{List of Tables}
     \listoftables
-    \addcontentsline{toc}{chapter}{List of tables}
-    \markboth{List of tables}{List of tables}
     \hypersetup{
         citecolor=blue,
         linkcolor=blue

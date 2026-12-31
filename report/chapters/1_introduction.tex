@@ -1,12 +1,43 @@
 \chapter{Introduction}
 \label{ch:intro}
 
-\section{Biological Basis and 96-Trinucleotide Classification}
-\label{sec:intro_biology}
+\section{Dataset and Scope}
+\label{sec:sample}
 
-Somatic single-nucleotide variants (SNVs) accumulate across cancer genomes in sequence-specific patterns shaped by endogenous DNA repair defects and exogenous mutagens~\cite{alexandrov2020repertoire}. For instance, spontaneous 5-methylcytosine deamination produces \texttt{C>T} transitions at CpG dinucleotides (\texttt{N[C>T]G}), ultraviolet (UV) radiation damages dipyrimidine sites, and APOBEC cytidine deaminases target \texttt{T[C>T/G]N} motifs~\cite{alexandrov2020repertoire,kirchner2025course}. To remove strand ambiguity, every SNV is standardized to the pyrimidine of the mutated Watson--Crick base pair (\texttt{C>A}, \texttt{C>G}, \texttt{C>T}, \texttt{T>A}, \texttt{T>C}, or \texttt{T>G}), reverse-complementing purine reference alleles together with their immediate $5'$ and $3'$ neighbors. Combining these six substitution types with the $4 \times 4 = 16$ flanking trinucleotide contexts yields the standard 96-channel mutational spectrum~\cite{alexandrov2020repertoire,blokzijl2018mutationalpatterns}.
+This report covers the variant interpretation and mutational signature modules
+(Days~3 and~4) of the Cancer Genomics practical course. Per course instructions,
+the upstream alignment and variant-calling pipeline from Days~1 and~2 is provided
+separately under \texttt{src/pipeline/} and is not repeated here.
 
-\section{De Novo Discovery Versus Reference Signature Refitting}
-\label{sec:intro_fitting}
+The main dataset is \texttt{AD2881.PASS.vcf.gz}, a PASS-filtered somatic callset
+generated with GATK Mutect2 (and \texttt{FilterMutectCalls}) on GRCh38 for a head
+and neck squamous cell carcinoma (HNSCC) sample. The file contains \textbf{4,878
+PASS somatic variants}: 4,607 on primary chromosomes (\texttt{chr1}--\texttt{chr22},
+\texttt{chrX}, and \texttt{chrY}) and 271 on alternative or unplaced contigs. In
+addition, nine pre-called GRCh37 cancer VCFs (\texttt{sample\_01}--\texttt{sample\_09},
+containing 52 to 329 SNVs each) are analyzed in Chapter~\ref{ch:signatures} as a
+reference benchmark for mutational signature refitting.
 
-While non-negative matrix factorization (NMF) can extract mutational signatures \textit{de novo} across large cohorts of hundreds of genomes, individual tumor samples or small sample sets lack the statistical power needed for stable \textit{de novo} factorization~\cite{alexandrov2020repertoire,kirchner2025course}. Instead, an observed 96-channel profile is decomposed as a non-negative linear combination of known COSMIC v3.2 reference signatures via non-negative least squares (NNLS) refitting~\cite{blokzijl2018mutationalpatterns,manders2022mutationalpatterns}. Because unconstrained NNLS frequently overfits low-burden genomes by assigning small weights to noise, \texttt{MutationalPatterns} provides strict backward pruning (\texttt{fit\_\allowbreak{}to\_\allowbreak{}signatures\_\allowbreak{}strict}), which iteratively drops the weakest signature whenever the resulting decrease in cosine similarity stays within a tolerance (\texttt{max\_delta = 0.004}), alongside multinomial bootstrap resampling to measure signature stability across collinear profiles such as \texttt{SBS5} and \texttt{SBS40}~\cite{manders2022mutationalpatterns}.
+\section{Analytical Objectives}
+\label{sec:questions}
+
+Most somatic variants in a tumor genome are neutral passenger events, so raw
+counts alone do not explain tumor biology. We analyze \texttt{AD2881} through two
+complementary workflows (execution commands in Appendix~\ref{app:supp},
+Section~\ref{sec:app_repro}):
+
+\begin{enumerate}
+  \item \textbf{Variant annotation and driver prioritization
+        (Chapter~\ref{ch:vep}).} Using Ensembl Variant Effect Predictor
+        (VEP)~\cite{mclaren2016vep} with SIFT~\cite{ng2003sift},
+        PolyPhen-2~\cite{adzhubei2010polyphen}, gnomAD, and
+        ClinVar~\cite{landrum2018clinvar}, we filter the callset to functional or
+        clinically reported candidates, intersect them with a cancer gene catalog,
+        and select three driver variants relevant to HNSCC.
+  \item \textbf{Mutational signature refitting (Chapter~\ref{ch:signatures}).}
+        Using \texttt{MutationalPatterns}~\cite{blokzijl2018mutationalpatterns,manders2022mutationalpatterns},
+        we summarize primary-assembly SNVs across 96 trinucleotide channels and fit
+        them to the 60 COSMIC v3.2 reference
+        signatures~\cite{alexandrov2020repertoire}, comparing unconstrained and
+        strict backward-pruned fits and testing stability by bootstrapping.
+\end{enumerate}

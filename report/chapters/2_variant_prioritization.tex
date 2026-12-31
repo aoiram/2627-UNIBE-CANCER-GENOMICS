@@ -1,0 +1,247 @@
+\chapter{Variant Annotation and Prioritization}
+\label{ch:vep}
+
+\section{Annotation and Filtering Workflow}
+\label{sec:vep_run}
+
+The 4,878 PASS somatic variants in \texttt{AD2881.PASS.vcf.gz} were annotated
+offline with Ensembl VEP v116.3~\cite{mclaren2016vep} via Apptainer against the
+GRCh38 cache (GENCODE~50, dbSNP~156, gnomAD~v4.1, COSMIC~102), adding ClinVar
+(release 2025-09)~\cite{landrum2018clinvar} as a custom VCF annotation:
+
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily, breaklines=true]
+apptainer exec --bind "${VEP_DATA}:/vep_data" --bind /data vep.sif vep \
+  --dir /vep_data --cache --offline --species homo_sapiens --assembly GRCh38 \
+  --format vcf --force_overwrite --fork 4 --pick --everything \
+  --custom /vep_data/clinvar/clinvar.vcf.gz,ClinVar,vcf,exact,0,CLNSIG,CLNREVSTAT,CLNDN \
+  --input_file AD2881.PASS.vcf.gz --output_file AD2881_PASS_vep_clinvar.txt
+\end{lstlisting}
+
+Two flags control the output structure: \texttt{-{}-everything} enables the full
+annotation set (gene symbols, MANE/canonical status, HGVS notation, variant class,
+SIFT, PolyPhen-2, and gnomAD allele frequencies), while \texttt{-{}-pick} selects
+one prioritized transcript consequence per variant so that multi-transcript loci
+are not counted multiple times. VEP annotated \textbf{4,737 variants} (4,607 on
+primary chromosomes and 130 on cached alternative or unplaced contigs) and skipped
+\textbf{141 records} located on decoy or unplaced contigs absent from the VEP cache.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figures/vep/02a_consequences_all.png}
+  \caption{Distribution of VEP consequence terms across all 4,737 annotated PASS
+  variants in \texttt{AD2881}.}
+  \label{fig:cons_all}
+\end{figure}
+\FloatBarrier
+
+As shown in Figure~\ref{fig:cons_all}, the unfiltered annotations are dominated by
+non-coding categories, led by \texttt{intron\_variant} (2,339),
+\texttt{intergenic\_variant} (1,672), and
+\texttt{non\_\allowbreak coding\_\allowbreak transcript\_\allowbreak variant}
+(1,042). Overall, 4,708 of the 4,737 variants (99.4\%) have \texttt{MODIFIER}
+impact, whereas coding consequences (\textbf{8} \texttt{HIGH}, \textbf{12}
+\texttt{MODERATE}, and \textbf{9} \texttt{LOW}) form negligible bars at the bottom
+of the plot.
+
+To isolate functional candidates without losing known non-coding drivers, we
+applied the \texttt{filter\_vep} rule recommended in the course instructions:
+
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily, breaklines=true]
+filter_vep -i AD2881_PASS_vep_clinvar.txt \
+  -o AD2881_PASS_vep_clinvar_filtered.txt \
+  --filter "(IMPACT is HIGH or IMPACT is MODERATE) \
+            or (SIFT match deleterious or PolyPhen match probably_damaging) \
+            or (ClinVar_CLNSIG match pathogenic)"
+\end{lstlisting}
+
+This filter combines three criteria: (1)~\texttt{HIGH} or \texttt{MODERATE} impact
+keeps truncating, splice-site, missense, and in-frame coding changes;
+(2)~SIFT~\cite{ng2003sift} and PolyPhen-2~\cite{adzhubei2010polyphen} flag
+predicted damaging missense substitutions; and (3)~ClinVar retains clinically
+reported \texttt{Pathogenic} or \texttt{Likely\_pathogenic} variants regardless of
+VEP impact tier, which is essential to keep non-coding regulatory mutations such as
+the \texttt{TERT} promoter hotspot. Filtering reduces the 4,737 annotated calls to
+\textbf{21 candidate variants} (0.44\%; full list in Appendix~\ref{app:supp},
+Table~\ref{tab:app_21}).
+
+\section{Overview of Filtered Candidates}
+\label{sec:vep_overview}
+
+Table~\ref{tab:filter_summary} compares variant classes and impact tiers before and
+after filtering. All 8 \texttt{HIGH} and 12 \texttt{MODERATE} variants are kept, all
+9 \texttt{LOW} variants (such as synonymous calls) are excluded, and a single
+\texttt{MODIFIER} variant (\texttt{TERT}) is retained through ClinVar. All 21
+candidates map to \texttt{protein\_coding} transcripts across 12 chromosomes (see
+Appendix Figure~\ref{fig:chr_filtered}).
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Annotated PASS variants in \texttt{AD2881} before and after
+  \texttt{filter\_vep}.}
+  \label{tab:filter_summary}
+  \footnotesize
+  \begin{tabular}{l r r}
+    \toprule
+    \textbf{Category} & \textbf{All annotated} & \textbf{Filtered} \\
+    \midrule
+    Total variants                  & 4,737 & 21 \\
+    \midrule
+    SNV / Substitution (MNV)        & 4,109 / 355 & 15 / 0 \\
+    Deletion / Insertion            & 215 / 58    & 5 / 1 \\
+    \midrule
+    HIGH / MODERATE                 & 8 / 12      & 8 / 12 \\
+    LOW / MODIFIER                  & 9 / 4,708   & 0 / 1 \\
+    \midrule
+    In curated cancer gene list     & --          & 5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\FloatBarrier
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figures/vep/01_variant_classes.png}
+  \caption[VEP variant classes across all annotated and filtered variants in \texttt{AD2881}]{VEP variant classes across all 4,737 annotated variants (left) and the
+  21 filtered candidates (right; independent horizontal scales).}
+  \label{fig:var_classes}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:var_classes} shows that SNVs remain the largest class before
+(4,109/4,737) and after (15/21) filtering, while all 355 multi-nucleotide
+substitutions are removed. Small indels are enriched nearly five-fold, rising from
+5.8\% of all annotated variants (273/4,737) to 28.6\% of the filtered set (6/21),
+because coding indels almost always cause frameshifts or in-frame deletions.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.68\textwidth]{figures/vep/02b_consequences_filtered.png}
+  \caption{Consequence types of the 21 filtered variants, colored by VEP impact.}
+  \label{fig:cons_filtered}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:cons_filtered} breaks down the 21 candidates by consequence: the
+\texttt{MODERATE} group consists of 10 \texttt{missense\_variant} and 2
+\texttt{inframe\_deletion} calls, the \texttt{HIGH} group comprises 4
+\texttt{frameshift\_variant}, 3 \texttt{stop\_gained}, and 1
+\texttt{splice\_acceptor\_variant} calls, and the lone \texttt{MODIFIER} hit is an
+\texttt{upstream\_gene\_variant}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/vep/04_sift_polyphen_filtered.png}
+  \caption[SIFT and PolyPhen-2 score distributions for the 10 filtered missense variants]{SIFT (left) and PolyPhen-2 (right) score distributions for the 10
+  filtered missense variants (the 11 non-missense candidates have no score).}
+  \label{fig:sift_polyphen}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:sift_polyphen} summarizes the missense predictions for the 10
+scored variants: SIFT calls 3 \texttt{deleterious}, 3
+\texttt{deleterious\_low\_confidence}, and 4 \texttt{tolerated}, while PolyPhen-2
+calls 3 \texttt{probably\_damaging}, 6 \texttt{benign}, and 1 \texttt{unknown}.
+Both tools agree on three damaging missense variants (\texttt{PID1},
+\texttt{USP17L22}, and \texttt{SF3B3}), none of which is a known cancer gene,
+whereas major non-missense candidates (\texttt{TP53}, \texttt{CDKN2A},
+\texttt{TERT}) receive no SIFT or PolyPhen-2 scores at all. Missense predictors are
+therefore useful only as supporting evidence rather than a standalone ranking rule.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.66\textwidth]{figures/vep/05_clinvar_filtered.png}
+  \caption{ClinVar classifications among the 21 filtered variants.}
+  \label{fig:clinvar_filtered}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:clinvar_filtered} shows that 18 of the 21 filtered variants are
+absent from ClinVar, as expected for mostly private somatic mutations. Only three
+entries have clinical assertions: \texttt{TP53} (\texttt{Pathogenic}),
+\texttt{TERT} (\texttt{Likely\_pathogenic}), and \texttt{FGFR1}
+(\texttt{Uncertain\_significance}).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.64\textwidth]{figures/vep/06_gnomad_af_by_impact.png}
+  \caption[gnomAD v4.1 allele frequencies of filtered variants grouped by impact]{gnomAD v4.1 allele frequencies ($\log_{10}$ scale; zero values floored
+  to $10^{-8}$) for the 8 filtered variants present in gnomAD, grouped by impact.}
+  \label{fig:gnomad_af}
+\end{figure}
+\FloatBarrier
+
+Figure~\ref{fig:gnomad_af} confirms that all filtered candidates are rare in the
+general population: 13 of the 21 variants are completely absent from gnomAD, and
+the remaining 8 all have allele frequencies at or below $1.25 \times 10^{-4}$
+(\texttt{TERT}), well under 1\%. Common germline polymorphisms were thus
+effectively removed during somatic calling.
+
+\section{Selected Candidate Driver Variants}
+\label{sec:three}
+
+Intersecting the 21 candidates with the course cancer gene catalog
+(\texttt{cancerGeneList.txt}) yields five hits: \texttt{TP53}, \texttt{CDKN2A},
+\texttt{TERT}, \texttt{FGFR1}, and \texttt{RNF213}. Based on gene function,
+consequence severity, and clinical annotations, we prioritize the three driver
+variants listed in Table~\ref{tab:three}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Three prioritized driver variants in \texttt{AD2881} from VEP, ClinVar,
+  gnomAD, and cancer gene catalog annotations.}
+  \label{tab:three}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{l l l l >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Gene} & \textbf{Location (GRCh38)} & \textbf{Change} & \textbf{Impact} & \textbf{Key Annotations} \\
+    \midrule
+    \texttt{TP53}   & \texttt{chr17:7674894}          & \texttt{p.Arg213Ter}       & HIGH     & TSG (7/7 sources); stop gained; ClinVar \texttt{Pathogenic} (HNSCC); \texttt{gnomADe} $1.37\times10^{-6}$ \\
+    \texttt{CDKN2A} & \texttt{chr9:21974771-21974776} & \texttt{p.Thr18\_Ala19del} & MODERATE & TSG (7/7 sources); exon~1 in-frame deletion; absent from gnomAD and ClinVar \\
+    \texttt{TERT}   & \texttt{chr5:1295113}           & \texttt{c.-124C>T}         & MODIFIER & Oncogene (5/7 sources); promoter hotspot (\texttt{C228T}); ClinVar \texttt{Likely\_pathogenic} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\FloatBarrier
+
+\textbf{\texttt{TP53} \texttt{p.Arg213Ter} (\texttt{chr17:7674894 G>A}).}
+This substitution (\texttt{c.637C>T}, exon~6/11) introduces a premature stop codon
+within the DNA-binding domain of p53, causing clear loss of tumor-suppressor
+function (curated in 7/7 cancer gene resources, including OncoKB and COSMIC CGC).
+It is extremely rare in population databases (\texttt{gnomADg\_AF}~=~0;
+\texttt{gnomADe\_AF}~=~$1.37\times10^{-6}$), appears across four COSMIC records,
+and is classified as \texttt{Pathogenic} in ClinVar with HNSCC explicitly listed
+among associated conditions. Because \texttt{TP53} is mutated in roughly 85\% of
+HPV-negative HNSCC tumors~\cite{tcga2015hnsc}, this variant is a canonical primary
+driver.
+
+\textbf{\texttt{CDKN2A} \texttt{p.Thr18\_Ala19del} (\texttt{chr9:21974770 CGGCCGT>C}).}
+This 6-bp deletion (\texttt{c.52\_57del}, exon~1/3) removes two residues in the
+N-terminal first ankyrin repeat of p16\textsuperscript{INK4a}, which inhibits
+CDK4/6 at the G1/S cell-cycle checkpoint. \texttt{CDKN2A} is listed in 7/7 cancer
+gene resources and is the second most frequently inactivated tumor suppressor in
+HPV-negative HNSCC alongside \texttt{TP53}~\cite{tcga2015hnsc}. Although an
+in-frame deletion receives no SIFT/PolyPhen-2 score and is absent from ClinVar and
+gnomAD, disrupting a conserved structural motif in a hallmark HNSCC tumor
+suppressor makes it a strong second driver candidate (pending copy-number data to
+check whether the remaining allele is also lost).
+
+\textbf{\texttt{TERT} promoter \texttt{c.-124C>T} (\texttt{chr5:1295113 G>A}).}
+Located 45~bp upstream of the \texttt{TERT} transcription start site
+(\texttt{ENST00000310581}, \texttt{rs1242535815}), this variant is the recurrent
+\texttt{C228T} (\texttt{c.-124C>T}) promoter hotspot~\cite{chen2013tert}. It creates
+a \emph{de novo} ETS transcription factor binding site that reactivates telomerase
+expression, complementing \texttt{TP53} and \texttt{CDKN2A} checkpoint loss.
+ClinVar classifies it as \texttt{Likely\_pathogenic} with multiple submitters and
+no conflicts (\texttt{gnomADg\_AF}~=~$1.25\times10^{-4}$), and its
+\texttt{MODIFIER} impact shows why ClinVar filtering is needed alongside coding
+impact rules.
+
+The remaining two cancer-gene hits lack convincing driver support and were not
+selected: \texttt{FGFR1} \texttt{p.Glu467Lys} (\texttt{chr8:38418259 C/T}) has
+conflicting predictions (SIFT \texttt{deleterious\_\allowbreak low\_\allowbreak confidence}, PolyPhen-2
+\texttt{benign}) and is listed as \texttt{Uncertain\_significance} in ClinVar,
+while \texttt{RNF213} \texttt{p.Asp2508Asn} (\texttt{chr17:80345857 G/A}) is
+predicted benign by both SIFT (\texttt{tolerated}, 0.21) and PolyPhen-2
+(\texttt{benign}, 0.007) in a very large gene (68 exons; not in OncoKB) prone to
+passenger mutations.
